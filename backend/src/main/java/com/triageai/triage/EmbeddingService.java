@@ -60,6 +60,7 @@ public class EmbeddingService {
     if (pending.isEmpty()) {
       return 0;
     }
+    log.info("Getting the model {} ready. The first time, it is downloaded.", model.model());
     model.prepareModel();
     log.info("Preparing {} incidents for similarity search.", pending.size());
     for (int start = 0; start < pending.size(); start += GROUP) {

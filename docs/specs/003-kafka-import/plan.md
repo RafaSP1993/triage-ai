@@ -50,7 +50,7 @@ Jira links some incidents to each other. For 228 imported incidents with a link 
 | `embeddinggemma:300m` | 65% | 0.20 s | 622 MB |
 | `nomic-embed-text` | 64% | 0.41 s | 274 MB |
 
-All ran on Ollama 0.40.26 with 4 processor cores and no graphics card, using the copies that Docker publishes, because Ollama's own server was not reachable from the test machine. With `embeddinggemma:300m` we also tried up to 8,000 characters: 40% slower and no better (62%).
+All ran on Ollama 0.40.26 with 4 processor cores and no graphics card, using the copies that Docker publishes. The recommended one is identical to the one in Ollama. With `embeddinggemma:300m` we also tried up to 8,000 characters: 40% slower and no better (62%).
 
 ## Approach
 
