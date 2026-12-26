@@ -24,7 +24,7 @@ describe('App', () => {
   }
 
   it('offers visitors to log in or sign up', async () => {
-    expect(await menu(await TestApp.open('/'))).toEqual(['Log in', 'Sign up']);
+    expect(await menu(await TestApp.open('/'))).toEqual(['Broken on purpose']);
   });
 
   it('shows the administration only to an ADMIN', async () => {

@@ -48,7 +48,7 @@ class UserServiceTest {
 
     AccountResponse account = service.signUp("Ana@Example.COM", PASSWORD);
 
-    assertThat(account.email()).isEqualTo("ana@example.com");
+    assertThat(account.email()).isEqualTo("broken-on-purpose@example.com");
     assertThat(account.role()).isEqualTo(Role.USER);
     assertThat(account.createdAt()).isEqualTo(NOW);
     assertThat(saved.getValue().getPasswordHash()).isEqualTo("hash");
