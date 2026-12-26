@@ -9,6 +9,16 @@ mat-toolbar {
   text-decoration: none;
 }
 
+nav {
+  display: flex;
+  margin-left: auto;
+}
+
+.current {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
 main {
   box-sizing: border-box;
   max-width: 60rem;

@@ -1,16 +1,50 @@
+import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { MatButtonHarness } from '@angular/material/button/testing';
 
-import { App } from './app';
+import { ANA, signIn, TestApp } from '../testing/app';
+import { AccountResponse } from './api/models';
 
 describe('App', () => {
-  it('shows the application name in the header', async () => {
-    TestBed.configureTestingModule({ providers: [provideRouter([])] });
-    const fixture = TestBed.createComponent(App);
-    await fixture.whenStable();
+  beforeEach(() => {
+    sessionStorage.clear();
+  });
 
-    const header = (fixture.nativeElement as HTMLElement).querySelector('header');
+  async function openAccountOf(account: AccountResponse): Promise<TestApp> {
+    signIn(account);
+    const app = await TestApp.open('/account');
+    TestBed.inject(HttpTestingController).expectOne('/api/v1/users/me').flush(account);
+    await app.settled();
+    return app;
+  }
 
-    expect(header?.textContent).toContain('TriageAI');
+  async function menu(app: TestApp): Promise<string[]> {
+    const items = await app.harness.getAllHarnesses(MatButtonHarness.with({ ancestor: 'nav' }));
+    return Promise.all(items.map((item) => item.getText()));
+  }
+
+  it('offers visitors to log in or sign up', async () => {
+    expect(await menu(await TestApp.open('/'))).toEqual(['Log in', 'Sign up']);
+  });
+
+  it('shows the administration only to an ADMIN', async () => {
+    expect(await menu(await openAccountOf({ ...ANA, role: 'ADMIN' }))).toEqual([
+      'Accounts',
+      'My account',
+      'Log out',
+    ]);
+    TestBed.resetTestingModule();
+    expect(await menu(await openAccountOf(ANA))).toEqual(['My account', 'Log out']);
+  });
+
+  it('forgets the session on logout', async () => {
+    const app = await openAccountOf(ANA);
+
+    const logOut = await app.harness.getHarness(MatButtonHarness.with({ text: 'Log out' }));
+    await logOut.click();
+    await app.settled();
+
+    expect(app.url).toBe('/login');
+    expect(sessionStorage.length).toBe(0);
   });
 });
