@@ -1,0 +1,23 @@
+# Secrets
+.env
+.env.local
+
+# Backend
+target/
+
+# Frontend
+node_modules/
+dist/
+.angular/
+coverage/
+playwright-report/
+test-results/
+
+# Editors and operating systems
+.idea/
+*.iml
+.vscode/
+.DS_Store
+
+# Generated from frontend/openapi.json
+frontend/src/app/api/

@@ -1,0 +1,27 @@
+mat-toolbar {
+  gap: 0.5rem;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+}
+
+.brand {
+  color: var(--mat-sys-primary);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+nav {
+  display: flex;
+  margin-left: auto;
+}
+
+.current {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+main {
+  box-sizing: border-box;
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+}

@@ -33,7 +33,7 @@ requests, specs, docs, API messages, prompts and UI text. Reply to the owner in 
 
 ## Commands
 
-Valid once the skeleton exists. Update this list in the same pull request that changes a command.
+Update this list in the same pull request that changes a command.
 
 | Purpose | Command |
 | --- | --- |
@@ -43,9 +43,21 @@ Valid once the skeleton exists. Update this list in the same pull request that c
 | Backend: format | `cd backend && ./mvnw spotless:apply` |
 | Frontend: unit tests | `cd frontend && npm test` |
 | Frontend: full check | `cd frontend && npm run lint && npm test && npm run build` |
-| End-to-end tests | `cd frontend && npm run e2e` |
+| Backend: one database test | `cd backend && ./mvnw verify -Dtest=ArchitectureTest -Dit.test=ClassNameIT` |
+| After changing the API | `cd backend && ./mvnw verify -Dtest=ArchitectureTest -Dit.test=OpenApiDocumentIT -Dopenapi.update=true` |
+| End-to-end tests | `cd frontend && npm run e2e`, with the application running and `ADMIN_EMAIL` and `ADMIN_PASSWORD` set |
 
 ## Git
+
+Claude manages the repository, so the owner does not have to run Git commands:
+
+- Creates the branches, makes the commits, pushes them and opens the pull requests.
+- Keeps each pull request healthy: fixes failing checks, resolves conflicts and answers reviews.
+- Merges into `main` only when the owner asks for that pull request, and with every check green. Then
+  deletes the branch and starts the next one from the updated `main`.
+- Never rewrites the history of `main` and never commits to it directly.
+
+Conventions:
 
 - Branches: `feat/NNN-short-name`, `fix/short-name`, `docs/short-name`, `chore/short-name`.
 - Commits: Conventional Commits, imperative mood, for example `feat(incident): add status filter`.
