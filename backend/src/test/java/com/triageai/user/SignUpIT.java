@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.triageai.support.ApiIntegrationTest;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.Callable;
@@ -70,7 +71,7 @@ class SignUpIT {
     String email = uniqueEmail();
     signUp(email, "correct horse battery");
 
-    var result = signUp(email.toUpperCase(java.util.Locale.ROOT), "correct horse battery");
+    var result = signUp(email.toUpperCase(Locale.ROOT), "correct horse battery");
 
     assertThat(result.getStatus()).isEqualTo(HttpStatus.CONFLICT);
     assertThat(result.getResponseBody()).contains("EMAIL_ALREADY_USED");

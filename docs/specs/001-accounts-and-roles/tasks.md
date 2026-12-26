@@ -19,7 +19,7 @@ Before T1, `main` holds the approved documents and the GitHub repository is publ
 - [x] T5: Common error format with stable codes, including the general `500` handler. (AC-000-04)
 - [x] T6: `app_user` table, entity and repository, tested on real PostgreSQL.
 - [x] T7: Sign-up with Argon2id, email in lower case, validation and `409` for a repeated email. (AC-001-01, AC-001-02, AC-001-10)
-- [ ] T8: Security closed by default: signing key, token checks without tolerance, and the `401` and `403` answers. (AC-001-05, AC-000-02)
+- [x] T8: Security closed by default: signing key, token checks without tolerance, and the `401` and `403` answers. (AC-001-05, AC-000-02)
 - [ ] T9: Login with a 60-minute token, and the same answer for a wrong password and an unknown email. (AC-001-03, AC-001-04)
 - [ ] T10: Own account, `GET /users/me`, including `401` when the account no longer exists.
 - [ ] T11: First ADMIN at startup, with the missing, partial, invalid and already used cases. (AC-001-06, AC-001-07)

@@ -1,14 +1,16 @@
 package com.triageai.user;
 
+import com.triageai.shared.security.AccountDirectory;
 import java.time.Clock;
 import java.util.Locale;
+import java.util.UUID;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 /** Creates accounts and manages their roles. */
 @Service
-public class UserService {
+public class UserService implements AccountDirectory {
 
   private final UserRepository users;
   private final PasswordEncoder passwordEncoder;
@@ -30,6 +32,12 @@ public class UserService {
    */
   public AccountResponse signUp(String email, String password) {
     return create(email, password, Role.USER);
+  }
+
+  /** Returns whether there is an account with this id. */
+  @Override
+  public boolean exists(UUID accountId) {
+    return users.existsById(accountId);
   }
 
   private AccountResponse create(String email, String password, Role role) {
