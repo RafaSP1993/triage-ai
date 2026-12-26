@@ -57,6 +57,10 @@ class IncidentEntity {
   @Column(nullable = false)
   private Instant updatedAt;
 
+  /** Only if imported. */
+  @Column(updatable = false)
+  private String jiraKey;
+
   @Version private Long version;
 
   protected IncidentEntity() {
@@ -72,6 +76,29 @@ class IncidentEntity {
     this.status = IncidentStatus.OPEN;
     this.createdAt = createdAt;
     this.updatedAt = createdAt;
+  }
+
+  /** An incident of Kafka, already resolved. */
+  IncidentEntity(ImportedIncident imported) {
+    this.source = IncidentSource.KAFKA_JIRA;
+    this.jiraKey = imported.jiraKey();
+    this.status = IncidentStatus.RESOLVED;
+    this.createdAt = imported.createdAt();
+    copyFrom(imported);
+  }
+
+  /**
+   * Takes the current content of Jira and Git. Equal values leave the row and its version alone.
+   */
+  final void copyFrom(ImportedIncident imported) {
+    this.title = imported.title();
+    this.description = imported.description();
+    this.type = imported.type();
+    this.component = imported.component();
+    this.priority = imported.priority();
+    this.resolution = imported.resolution();
+    this.updatedAt = imported.updatedAt();
+    this.resolvedAt = imported.resolvedAt();
   }
 
   void edit(String newTitle, String newDescription, Instant changedAt) {
@@ -149,6 +176,10 @@ class IncidentEntity {
 
   Instant getUpdatedAt() {
     return updatedAt;
+  }
+
+  String getJiraKey() {
+    return jiraKey;
   }
 
   Long getVersion() {

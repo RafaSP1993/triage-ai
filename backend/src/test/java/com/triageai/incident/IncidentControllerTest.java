@@ -62,6 +62,8 @@ class IncidentControllerTest {
           NOW,
           NOW,
           null,
+          null,
+          null,
           0);
 
   @Autowired private MockMvcTester mvc;
@@ -88,7 +90,7 @@ class IncidentControllerTest {
              "status": "OPEN", "type": null, "component": null, "priority": null,
              "source": "APPLICATION", "reporterEmail": null, "resolution": null,
              "createdAt": "2026-01-01T10:00:00Z", "updatedAt": "2026-01-01T10:00:00Z",
-             "resolvedAt": null, "version": 0}
+             "resolvedAt": null, "jiraKey": null, "jiraUrl": null, "version": 0}
             """
                 .formatted(ID));
   }

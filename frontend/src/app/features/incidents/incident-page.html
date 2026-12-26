@@ -9,7 +9,14 @@
     <dt>Classification</dt>
     <dd>{{ classificationOf(details) }}</dd>
     <dt>Source</dt>
-    <dd>{{ sources[details.source] }}</dd>
+    <dd>
+      {{ sources[details.source] }}
+      @if (details.jiraUrl) {
+        <a [href]="details.jiraUrl" target="_blank" rel="noopener noreferrer">
+          {{ details.jiraKey }} in Jira (opens in a new tab)
+        </a>
+      }
+    </dd>
     @if (details.reporterEmail) {
       <dt>Reported by</dt>
       <dd>{{ details.reporterEmail }}</dd>

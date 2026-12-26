@@ -26,7 +26,7 @@ PostgreSQL 19 exists, but Flyway 12.11.0, managed by Spring Boot, asks for an up
 
 | Use | Provider | Model |
 | --- | --- | --- |
-| Embeddings | Ollama, always | To be decided |
+| Embeddings | Ollama, always | `qwen3-embedding:0.6b`, 1,024 dimensions |
 | Chat, default | Ollama | To be decided |
 | Chat, optional | Anthropic, with `ANTHROPIC_API_KEY` | To be decided |
 | Chat, optional | OpenAI, with `OPENAI_API_KEY` | To be decided |
@@ -44,7 +44,7 @@ the defaults in Spring AI are older models.
 | `spring-boot-starter-flyway`, `flyway-database-postgresql` | Managed | Migrations |
 | `spring-ai-starter-model-ollama` | Spring AI BOM | Local chat and embeddings |
 | `spring-ai-starter-model-anthropic`, `spring-ai-starter-model-openai` | Spring AI BOM | Optional chat providers |
-| `spring-ai-starter-vector-store-pgvector` | Spring AI BOM | Vector search |
+| `org.eclipse.jgit` | 8.0.0.202612020050-r | Reads the commit messages of Kafka |
 | `springdoc-openapi-starter-webmvc-ui` | 3.3.1 | OpenAPI and Swagger UI |
 | `org.bouncycastle:bcprov-jdk18on` | 1.87 | Required by Spring Security's Argon2 encoder |
 
@@ -75,4 +75,5 @@ Build: Spotless 3.12.0 with google-java-format 2.0.0, Checkstyle 14.5.0 with its
 | H2 | Testcontainers with the real database |
 | NgRx | Signals in services |
 | Chart library | Decide in the dashboard spec, if it is needed at all |
+| Spring AI vector store | Our own table, linked to the incident |
 | Redis, Kafka, RabbitMQ | Out of scope for v1 |

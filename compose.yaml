@@ -18,6 +18,7 @@ services:
 
   backend:
     build: backend
+    image: triage-ai-backend
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/triage
       SPRING_DATASOURCE_USERNAME: triage
@@ -45,6 +46,40 @@ services:
       start_period: 60s
       retries: 10
 
+  # "docker compose run --rm import" loads the incidents of Kafka and ends. The profile keeps this
+  # service and the next one out of "docker compose up".
+  import:
+    profiles: [import]
+    build: backend
+    image: triage-ai-backend
+    environment:
+      SPRING_PROFILES_ACTIVE: import
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/triage
+      SPRING_DATASOURCE_USERNAME: triage
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-triage-local-only}
+      OLLAMA_URL: http://ollama:11434
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-qwen3-embedding:0.6b}
+      IMPORT_LIMIT: ${IMPORT_LIMIT:-3000}
+      # The Git library keeps notes about the disk. The user of the image has no home folder.
+      XDG_CONFIG_HOME: /tmp
+    depends_on:
+      db:
+        condition: service_healthy
+      ollama:
+        condition: service_healthy
+
+  ollama:
+    profiles: [import]
+    image: ollama/ollama:0.40.26
+    volumes:
+      - ollama-data:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 5s
+      timeout: 5s
+      start_period: 30s
+      retries: 10
+
   frontend:
     build: frontend
     depends_on:
@@ -60,3 +95,4 @@ services:
 
 volumes:
   db-data:
+  ollama-data:
