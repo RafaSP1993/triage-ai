@@ -10,7 +10,7 @@ Before T1, `main` holds the approved documents and the GitHub repository is publ
 ## Skeleton
 
 - [x] T1: Backend project with the Maven wrapper, Spotless, Checkstyle, JaCoCo, ArchUnit rules and a public health endpoint.
-- [ ] T2: Frontend project with strict TypeScript, Angular Material, linting, formatting, Vitest and an empty application shell.
+- [x] T2: Frontend project with strict TypeScript, Angular Material, linting, formatting, Vitest and an empty application shell.
 - [ ] T3: Docker images, `compose.yaml`, `.env.example` and the nginx proxy with its Content Security Policy. The application starts from a clean clone with no `.env`. (part of AC-000-01)
 - [ ] T4: CI workflow with the `backend`, `frontend` and `e2e` jobs. The last one starts Compose and checks that the page loads. (AC-001-11)
 
