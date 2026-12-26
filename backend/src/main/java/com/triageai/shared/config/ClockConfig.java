@@ -1,4 +1,4 @@
-package com.triageai.shared;
+package com.triageai.shared.config;
 
 import java.time.Clock;
 import java.time.ZoneOffset;

@@ -5,11 +5,15 @@ import static org.assertj.core.api.Assertions.assertThat;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.NotBlank;
+import java.util.List;
 import java.util.UUID;
+import org.assertj.core.api.AbstractStringAssert;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.security.authentication.InternalAuthenticationServiceException;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -24,7 +28,7 @@ class ApiExceptionHandlerTest {
 
   private final MockMvcTester mvc =
       MockMvcTester.of(
-          java.util.List.of(new FailingController()),
+          List.of(new FailingController()),
           builder -> builder.setControllerAdvice(new ApiExceptionHandler()).build());
 
   @Test
@@ -38,6 +42,21 @@ class ApiExceptionHandlerTest {
     assertProblem(
             mvc.get().uri("/crash").exchange(), HttpStatus.INTERNAL_SERVER_ERROR, "INTERNAL_ERROR")
         .doesNotContain("select secret", "IllegalStateException", "com.triageai");
+  }
+
+  @Test
+  void aBrokenLoginServiceIsNotTheFaultOfTheUser() {
+    assertProblem(
+            mvc.get().uri("/broken-login").exchange(),
+            HttpStatus.INTERNAL_SERVER_ERROR,
+            "INTERNAL_ERROR")
+        .doesNotContain("connection refused");
+  }
+
+  @Test
+  void aConcurrentChangeIsAConflict() {
+    assertProblem(
+        mvc.get().uri("/concurrent").exchange(), HttpStatus.CONFLICT, "CONCURRENT_CHANGE");
   }
 
   @Test
@@ -100,7 +119,7 @@ class ApiExceptionHandlerTest {
         .exchange();
   }
 
-  private static org.assertj.core.api.AbstractStringAssert<?> assertProblem(
+  private static AbstractStringAssert<?> assertProblem(
       MvcTestResult result, HttpStatus status, String code) {
     assertThat(result)
         .hasStatus(status)
@@ -133,6 +152,16 @@ class ApiExceptionHandlerTest {
     @GetMapping("/crash")
     void crash() {
       throw new IllegalStateException("select secret from app_user");
+    }
+
+    @GetMapping("/broken-login")
+    void brokenLogin() {
+      throw new InternalAuthenticationServiceException("connection refused");
+    }
+
+    @GetMapping("/concurrent")
+    void concurrent() {
+      throw new OptimisticLockingFailureException("row was updated by another transaction");
     }
 
     @PostMapping("/items")
