@@ -8,6 +8,7 @@ import io.swagger.v3.oas.models.info.Info;
 import io.swagger.v3.oas.models.media.ArraySchema;
 import io.swagger.v3.oas.models.media.Content;
 import io.swagger.v3.oas.models.media.IntegerSchema;
+import io.swagger.v3.oas.models.media.JsonSchema;
 import io.swagger.v3.oas.models.media.MediaType;
 import io.swagger.v3.oas.models.media.ObjectSchema;
 import io.swagger.v3.oas.models.media.Schema;
@@ -17,6 +18,7 @@ import io.swagger.v3.oas.models.security.SecurityRequirement;
 import io.swagger.v3.oas.models.security.SecurityScheme;
 import io.swagger.v3.oas.models.servers.Server;
 import java.util.List;
+import java.util.Set;
 import org.springdoc.core.customizers.OpenApiCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -27,6 +29,7 @@ class OpenApiConfig {
   private static final String TOKEN = "accessToken";
   private static final String PROBLEM = "Problem";
   private static final String FIELD_PROBLEM = "FieldProblem";
+  private static final String NULL = "null";
 
   @Bean
   OpenAPI apiDescription() {
@@ -79,6 +82,33 @@ class OpenApiConfig {
                 schema.setRequired(List.copyOf(schema.getProperties().keySet()));
               }
             });
+  }
+
+  /**
+   * Describes a property that refers to another schema and can be null. The annotation produces a
+   * reference next to {@code "type": "null"}, which contradict each other, and generated clients
+   * ignore the null.
+   */
+  @Bean
+  OpenApiCustomizer nullableReferences() {
+    return api ->
+        api.getComponents().getSchemas().values().stream()
+            .<Schema<?>>map(schema -> schema)
+            .filter(schema -> schema.getProperties() != null)
+            .forEach(schema -> schema.getProperties().replaceAll(OpenApiConfig::orNull));
+  }
+
+  private static Schema<?> orNull(String name, Schema<?> property) {
+    if (property.get$ref() == null
+        || property.getTypes() == null
+        || !property.getTypes().contains(NULL)) {
+      return property;
+    }
+    return new JsonSchema()
+        .description(property.getDescription())
+        .anyOf(
+            List.of(
+                new JsonSchema().$ref(property.get$ref()), new JsonSchema().types(Set.of(NULL))));
   }
 
   private static ApiResponse errorResponse() {

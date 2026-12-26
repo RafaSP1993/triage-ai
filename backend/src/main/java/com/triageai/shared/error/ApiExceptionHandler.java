@@ -5,6 +5,7 @@ import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.MessageSourceResolvable;
 import org.springframework.dao.ConcurrencyFailureException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -16,6 +17,7 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.AuthenticationServiceException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.validation.FieldError;
+import org.springframework.validation.method.ParameterValidationResult;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -97,8 +99,7 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
                 result.getResolvableErrors().stream()
                     .map(error ->
                         new FieldProblem(
-                            String.valueOf(result.getMethodParameter().getParameterName()),
-                            String.valueOf(error.getDefaultMessage()))))
+                            fieldOf(result, error), String.valueOf(error.getDefaultMessage()))))
             .sorted(FieldProblem.ORDER)
             .toList();
     return badRequest(errors);
@@ -137,6 +138,13 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
   private static ResponseEntity<Object> badRequest(List<FieldProblem> errors) {
     return ResponseEntity.badRequest()
         .body(ProblemFactory.validationProblem(INVALID_FIELDS, errors));
+  }
+
+  /** The error can be in the parameter itself or, if it is an object, in one of its fields. */
+  private static String fieldOf(ParameterValidationResult result, MessageSourceResolvable error) {
+    return error instanceof FieldError fieldError
+        ? fieldError.getField()
+        : String.valueOf(result.getMethodParameter().getParameterName());
   }
 
   private static String messageOf(FieldError error) {
