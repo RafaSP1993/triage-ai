@@ -3,6 +3,14 @@
     <a class="brand" routerLink="/">TriageAI</a>
     <nav aria-label="Main">
       @if (auth.account()) {
+        <a
+          matButton
+          routerLink="/incidents"
+          routerLinkActive="current"
+          ariaCurrentWhenActive="page"
+        >
+          Incidents
+        </a>
         @if (auth.isAdmin()) {
           <a
             matButton

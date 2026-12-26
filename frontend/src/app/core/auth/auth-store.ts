@@ -40,6 +40,8 @@ export class AuthStore {
 
   readonly account = computed(() => this.session()?.account ?? null);
   readonly isAdmin = computed(() => this.account()?.role === 'ADMIN');
+  /** AGENT and ADMIN work on every incident; a USER only has their own. */
+  readonly handlesIncidents = computed(() => this.isAdmin() || this.account()?.role === 'AGENT');
 
   constructor() {
     this.validToken();

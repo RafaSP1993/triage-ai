@@ -20,7 +20,12 @@ export function problemOf(error: unknown): Problem | undefined {
   return error instanceof HttpErrorResponse && isProblem(error.error) ? error.error : undefined;
 }
 
-/** Returns a message for the user, whatever failed. */
+/** Returns a message for the user, whatever failed. It names the fields that the API rejected. */
 export function messageOf(error: unknown): string {
-  return problemOf(error)?.detail ?? UNREACHABLE;
+  const problem = problemOf(error);
+  if (!problem) {
+    return UNREACHABLE;
+  }
+  const fields = (problem.errors ?? []).map(({ field, message }) => `${field} ${message}`);
+  return fields.length > 0 ? `${problem.detail} (${fields.join(', ')})` : problem.detail;
 }

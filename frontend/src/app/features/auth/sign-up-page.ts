@@ -19,7 +19,7 @@ import { Api } from '../../api/api';
 import { signUp } from '../../api/functions';
 import { messageOf, problemOf } from '../../core/api-problem';
 import { LoginState } from '../../core/auth/login-state';
-import { focusFirstError } from './focus-first-error';
+import { focusFirstError } from '../../shared/focus-first-error';
 
 const MIN_PASSWORD = 12;
 const MAX_PASSWORD = 64;

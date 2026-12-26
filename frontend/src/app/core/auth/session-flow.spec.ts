@@ -43,12 +43,12 @@ describe('Session', () => {
   it('keeps other roles out of the administration', async () => {
     signIn({ ...ANA, role: 'AGENT' });
 
-    expect((await TestApp.open('/admin/users')).url).toBe('/account');
+    expect((await TestApp.open('/admin/users')).url).toBe('/incidents');
   });
 
   it('keeps signed-in users out of the login page', async () => {
     signIn(ANA);
 
-    expect((await TestApp.open('/login')).url).toBe('/account');
+    expect((await TestApp.open('/login')).url).toBe('/incidents');
   });
 });

@@ -10,8 +10,8 @@ export const signedInGuard: CanActivateFn = (_route, state) =>
 
 /** Used after {@link signedInGuard}. The API checks the role again on every call. */
 export const adminGuard: CanActivateFn = () =>
-  inject(AuthStore).isAdmin() || inject(Router).createUrlTree(['/account']);
+  inject(AuthStore).isAdmin() || inject(Router).createUrlTree(['/']);
 
 /** Keeps signed-in users out of the login and sign-up pages. */
 export const visitorGuard: CanActivateFn = () =>
-  inject(AuthStore).validToken() === null || inject(Router).createUrlTree(['/account']);
+  inject(AuthStore).validToken() === null || inject(Router).createUrlTree(['/']);

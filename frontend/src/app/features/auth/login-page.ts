@@ -8,7 +8,7 @@ import { Router, RouterLink } from '@angular/router';
 import { messageOf } from '../../core/api-problem';
 import { AuthStore } from '../../core/auth/auth-store';
 import { LoginState } from '../../core/auth/login-state';
-import { focusFirstError } from './focus-first-error';
+import { focusFirstError } from '../../shared/focus-first-error';
 
 @Component({
   selector: 'app-login-page',
@@ -47,6 +47,6 @@ export class LoginPage {
     }
     // Anyone can write the query string, so only paths of this application are followed.
     const returnUrl = this.returnUrl();
-    await this.router.navigateByUrl(returnUrl?.startsWith('/') ? returnUrl : '/account');
+    await this.router.navigateByUrl(returnUrl?.startsWith('/') ? returnUrl : '/');
   }
 }
