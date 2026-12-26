@@ -16,7 +16,7 @@ Before T1, `main` holds the approved documents and the GitHub repository is publ
 
 ## Backend
 
-- [ ] T5: Common error format with stable codes, including the general `500` handler. (AC-000-04)
+- [x] T5: Common error format with stable codes, including the general `500` handler. (AC-000-04)
 - [ ] T6: `app_user` table, entity and repository, tested on real PostgreSQL.
 - [ ] T7: Sign-up with Argon2id, email in lower case, validation and `409` for a repeated email. (AC-001-01, AC-001-02, AC-001-10)
 - [ ] T8: Security closed by default: signing key, token checks without tolerance, and the `401` and `403` answers. (AC-001-05, AC-000-02)

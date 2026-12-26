@@ -12,11 +12,18 @@
 
   <module name="JavadocPackage"/>
 
-  <!-- Controllers, DTOs and entities are documented by OpenAPI or need no Javadoc. -->
+  <!--
+    Services, configuration records and exceptions need Javadoc. Controllers, DTOs and entities are
+    documented by OpenAPI or need none.
+  -->
   <module name="SuppressionSingleFilter">
-    <property name="checks" value="MissingJavadoc(Type|Method)"/>
-    <property name="files"
-              value="^(?!.*(Service|Properties|Exception)\.java$)(?!.*[\\/]port[\\/]).*\.java$"/>
+    <property name="id" value="contractJavadoc"/>
+    <property name="files" value="^(?!.*(Service|Properties|Exception)\.java$).*\.java$"/>
+  </module>
+  <!-- Every interface we define needs Javadoc, except derived-query repositories. -->
+  <module name="SuppressionSingleFilter">
+    <property name="id" value="interfaceJavadoc"/>
+    <property name="files" value=".*Repository\.java$"/>
   </module>
   <!-- An exception documents when it is thrown on the type; its constructor adds nothing. -->
   <module name="SuppressionSingleFilter">
@@ -26,9 +33,16 @@
 
   <module name="TreeWalker">
     <module name="MissingJavadocType">
+      <property name="id" value="interfaceJavadoc"/>
+      <property name="scope" value="package"/>
+      <property name="tokens" value="INTERFACE_DEF"/>
+    </module>
+    <module name="MissingJavadocType">
+      <property name="id" value="contractJavadoc"/>
       <property name="scope" value="package"/>
     </module>
     <module name="MissingJavadocMethod">
+      <property name="id" value="contractJavadoc"/>
       <property name="scope" value="public"/>
       <property name="allowMissingPropertyJavadoc" value="false"/>
       <property name="tokens" value="METHOD_DEF"/>
