@@ -66,6 +66,14 @@ in-process event, so incidents work when the AI does not.
 4. If the process stops in between, the row stays `PENDING`. On startup, pending rows are retried.
 5. When an agent corrects the classification, the original prediction is kept, to measure accuracy.
 
+### Import from Kafka
+
+1. The command starts the same application with the Spring profile `import`, and ends with it.
+2. `incident.kafka` reads the commit messages and then Jira, removes personal data and saves each
+   incident in its own transaction.
+3. `triage` prepares the incidents whose vector is missing or old, in small groups, outside any
+   transaction. After a failure, the next run continues from there.
+
 ### Similar incidents and suggestion
 
 1. Search resolved incidents by cosine distance, only among vectors from the active model.

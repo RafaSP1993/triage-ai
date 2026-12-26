@@ -34,8 +34,8 @@ Read on 26 December 2026, with the rules of the spec and the changes above.
 | Fixed bugs, improvements, new features and tasks with a component | 5,202 |
 | Skipped: no commit names them | 957 |
 | Skipped: description under 100 characters | 204 |
-| Skipped: solution under 100 characters | 1,673 |
-| **Imported** | **2,368** |
+| Skipped: solution under 100 characters | 1,669 |
+| **Imported** | **2,372** |
 
 An incident with several reasons counts only in the first one. All of them fit in the limit of 3,000.
 
@@ -62,7 +62,7 @@ Everything arrives in one pull request from `feat/003-kafka-import`, split into 
 docker compose run --rm import
 ```
 
-`import` is a second service in `compose.yaml` that uses the backend image and starts, does its work and ends. It belongs to a Compose profile, so `docker compose up` ignores it and Ollama. It can run while the application is in use.
+`import` is a second service in `compose.yaml` that uses the backend image and starts, does its work and ends. It turns the application into a command with the Spring profile `import`. It belongs to a Compose profile, so `docker compose up` ignores it and Ollama. It can run while the application is in use.
 
 1. Reads the messages of Kafka's main branch into a temporary folder, and keeps them by Jira key.
 2. Reads Jira in pages of 500 and saves each incident as soon as it is ready.

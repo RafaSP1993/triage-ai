@@ -12,7 +12,7 @@ approved [specification](docs/specs/README.md).
 | --- | --- |
 | [001 Accounts and roles](docs/specs/001-accounts-and-roles/spec.md) | Implemented |
 | [002 Incidents](docs/specs/002-incidents/spec.md) | Implemented |
-| [003 Kafka import](docs/specs/003-kafka-import/spec.md) | Specified |
+| [003 Kafka import](docs/specs/003-kafka-import/spec.md) | Implemented |
 | [004 Classification](docs/specs/004-classification/spec.md) | Specified |
 | [005 Similar incidents](docs/specs/005-similar-incidents/spec.md) | Specified |
 | [006 Suggested solution](docs/specs/006-suggested-solution/spec.md) | Specified |
@@ -44,6 +44,8 @@ run `docker compose up` again.
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Create the first administrator | There is none, and a warning is logged |
 | `JWT_SECRET` | Signs the sessions: Base64 of at least 32 random bytes, for example from `openssl rand -base64 32` | A random key: everyone logs in again after a restart |
 | `DB_PASSWORD` | Password of the database | A local default; the database has no published port |
+| `IMPORT_LIMIT` | Most incidents that the [import](#import-incidents-from-kafka) loads | 3,000 |
+| `EMBEDDING_MODEL` | Local model that prepares incidents for similarity search. Its vectors must have 1,024 dimensions | `qwen3-embedding:0.6b` |
 
 ### The first administrator
 
@@ -52,6 +54,37 @@ application. It creates the account only if no `ADMIN` exists; after that it ign
 The application stops, and says why, if only one is set, if a value is not valid, or if the email
 already belongs to another account. An `ADMIN` can then change the role of any account.
 
+## Import incidents from Kafka
+
+The application works without this step, with no historical incidents. To load about 2,370 real ones:
+
+```bash
+docker compose run --rm import
+```
+
+It can run while the application is in use, and again at any time: it updates what changed, never
+duplicates or deletes, and continues where it stopped. At the end it prints how many incidents it
+read, created, updated, left unchanged, skipped and why, and could not import.
+
+- **Download:** the first time, 3.5 GB of [Ollama](https://ollama.com) and 639 MB of the model.
+- **Time:** reading takes less than a minute. Preparing the incidents for similarity search took
+  21 minutes on 4 processor cores without a graphics card, only the first time.
+- **Stop Ollama afterwards:** `docker compose --profile import stop ollama`. To remove everything the
+  import started, use `docker compose --profile import down`.
+
+### Where the data comes from
+
+- The incidents come from the public [Jira of Apache Kafka](https://issues.apache.org/jira/projects/KAFKA):
+  bugs, improvements, new features and tasks that were fixed and have a component.
+- The solution of each one is the message of the commit that fixed it, from the
+  [Git repository of Apache Kafka](https://github.com/apache/kafka).
+
+Reporters, assignees and comments are never requested. Lines that name authors and reviewers are
+removed, and emails and user mentions are replaced with a mark. A name written inside a sentence
+cannot be detected, so a few can remain. Each incident links to the original.
+
+Apache Kafka is a trademark of the Apache Software Foundation, which has no relation with this project.
+
 ## What it does
 
 - Anyone with an account reports an incident, follows it and edits it while it is open.
@@ -59,13 +92,14 @@ already belongs to another account. An `ADMIN` can then change the role of any a
   it was solved. They can also reopen it or correct that text.
 - The list filters by status, type, component, priority, source and words. The filters are part of the
   address, so it can be shared.
+- Incidents imported from Kafka arrive resolved and classified, and nobody can change them.
 - If two people change the same incident, the second one is told and loses nothing they wrote.
 
 ## Stack
 
 Java 25, Spring Boot 4.2, Spring Security with JWT, Spring Data JPA and Flyway; Angular 22 with
-signals and Angular Material; PostgreSQL 18 with pgvector. All versions are in
-[docs/tech-stack.md](docs/tech-stack.md), and the design and its reasons in
+signals and Angular Material; PostgreSQL 18 with pgvector; Spring AI with a local Ollama model. All
+versions are in [docs/tech-stack.md](docs/tech-stack.md), and the design and its reasons in
 [docs/architecture.md](docs/architecture.md).
 
 ## Development
@@ -94,8 +128,9 @@ the rules of the `main` branch on GitHub.
 
 ## Known limits
 
-- Incidents have no type, component or priority yet, so those three filters find nothing. Specs 003 and
-  004 fill them in.
+- Incidents created in the application have no type, component or priority yet. Spec 004 proposes them.
+- The import prepares incidents for similarity search, but nothing shows similar ones yet. That is spec
+  005.
 - There is no history of changes. An `AGENT` can edit the text of a reporter, and only the date of the
   last change shows it.
 - A session lasts 60 minutes and is not renewed.
