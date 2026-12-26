@@ -37,6 +37,9 @@ test('AC-000-01, AC-000-10: sign up, log in, reload and log out with the keyboar
   await page.keyboard.type(PASSWORD);
   await page.keyboard.press('Enter');
 
+  await expect(page.getByRole('heading', { name: 'Incidents' })).toBeVisible();
+  await tabTo(page, page.getByRole('link', { name: 'My account' }));
+  await page.keyboard.press('Enter');
   await expect(page.getByRole('heading', { name: 'My account' })).toBeVisible();
   await expect(page.getByRole('main')).toContainText(email);
   await expect(page.getByRole('main')).toContainText('USER');
