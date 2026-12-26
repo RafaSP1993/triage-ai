@@ -74,6 +74,31 @@ class IncidentEntity {
     this.updatedAt = createdAt;
   }
 
+  void edit(String newTitle, String newDescription, Instant changedAt) {
+    this.title = newTitle;
+    this.description = newDescription;
+    this.updatedAt = changedAt;
+  }
+
+  /** Starts the work or takes it up again. The resolution, if there was one, is kept. */
+  void start(Instant changedAt) {
+    this.status = IncidentStatus.IN_PROGRESS;
+    this.resolvedAt = null;
+    this.updatedAt = changedAt;
+  }
+
+  void resolve(String newResolution, Instant changedAt) {
+    this.status = IncidentStatus.RESOLVED;
+    this.resolution = newResolution;
+    this.resolvedAt = changedAt;
+    this.updatedAt = changedAt;
+  }
+
+  void correctResolution(String newResolution, Instant changedAt) {
+    this.resolution = newResolution;
+    this.updatedAt = changedAt;
+  }
+
   UUID getId() {
     return id;
   }

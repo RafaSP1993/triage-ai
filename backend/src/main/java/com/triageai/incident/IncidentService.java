@@ -5,6 +5,8 @@ import com.triageai.user.UserService;
 import java.time.Clock;
 import java.util.Optional;
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
@@ -67,6 +69,97 @@ public class IncidentService {
         incidents
             .findAll(conditions, PageRequest.of(page, size, NEWEST_FIRST))
             .map(IncidentSummaryResponse::from));
+  }
+
+  /**
+   * Changes the title and the description. A USER can only do it while the incident is {@link
+   * IncidentStatus#OPEN}.
+   *
+   * @param version the version that the change is based on
+   * @throws IncidentNotFoundException if it does not exist or the caller may not see it
+   * @throws ImportedReadOnlyException if it was imported
+   * @throws IncidentNotOpenException if the caller is a USER and it is no longer open
+   * @throws OptimisticLockingFailureException if someone else changed it after that version
+   */
+  @Transactional
+  public IncidentResponse update(
+      Caller caller, UUID incidentId, String title, String description, long version) {
+    IncidentEntity incident = visibleIncident(caller, incidentId);
+    requireChangeable(incident);
+    if (!caller.handlesEveryIncident() && incident.getStatus() != IncidentStatus.OPEN) {
+      throw new IncidentNotOpenException();
+    }
+    requireVersion(incident, version);
+    incident.edit(title, description, clock.instant());
+    return responseFor(caller, incidents.saveAndFlush(incident));
+  }
+
+  /**
+   * Starts, resolves or reopens an incident. Resolving keeps the moment; reopening forgets it but
+   * keeps the resolution. Only for AGENT and ADMIN: the caller of this method checks the role.
+   *
+   * @param resolution how it was solved; only used, and then required, to resolve it
+   * @param version the version that the change is based on
+   * @throws IncidentNotFoundException if it does not exist
+   * @throws ImportedReadOnlyException if it was imported
+   * @throws OptimisticLockingFailureException if someone else changed it after that version
+   * @throws InvalidStatusChangeException if the current status does not allow the new one
+   */
+  @Transactional
+  public IncidentResponse changeStatus(
+      Caller caller,
+      UUID incidentId,
+      IncidentStatus status,
+      @Nullable String resolution,
+      long version) {
+    IncidentEntity incident = visibleIncident(caller, incidentId);
+    requireChangeable(incident);
+    requireVersion(incident, version);
+    if (!incident.getStatus().canChangeTo(status)) {
+      throw new InvalidStatusChangeException();
+    }
+    if (status == IncidentStatus.RESOLVED) {
+      incident.resolve(resolution, clock.instant());
+    } else {
+      incident.start(clock.instant());
+    }
+    return responseFor(caller, incidents.saveAndFlush(incident));
+  }
+
+  /**
+   * Replaces the resolution without touching the status or the moment it was resolved. Works also
+   * on a reopened incident. Only for AGENT and ADMIN: the caller of this method checks the role.
+   *
+   * @param version the version that the change is based on
+   * @throws IncidentNotFoundException if it does not exist
+   * @throws ImportedReadOnlyException if it was imported
+   * @throws OptimisticLockingFailureException if someone else changed it after that version
+   * @throws NoResolutionException if it was never resolved
+   */
+  @Transactional
+  public IncidentResponse correctResolution(
+      Caller caller, UUID incidentId, String resolution, long version) {
+    IncidentEntity incident = visibleIncident(caller, incidentId);
+    requireChangeable(incident);
+    requireVersion(incident, version);
+    if (incident.getResolution() == null) {
+      throw new NoResolutionException();
+    }
+    incident.correctResolution(resolution, clock.instant());
+    return responseFor(caller, incidents.saveAndFlush(incident));
+  }
+
+  private static void requireChangeable(IncidentEntity incident) {
+    if (incident.getSource() != IncidentSource.APPLICATION) {
+      throw new ImportedReadOnlyException();
+    }
+  }
+
+  /** Catches changes saved while a person was editing. JPA catches those of the same instant. */
+  private static void requireVersion(IncidentEntity incident, long version) {
+    if (incident.getVersion() != version) {
+      throw new OptimisticLockingFailureException("The incident has a newer version");
+    }
   }
 
   private IncidentEntity visibleIncident(Caller caller, UUID incidentId) {

@@ -3,16 +3,20 @@ package com.triageai.incident;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.then;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 
+import com.triageai.shared.error.ApiException;
 import com.triageai.shared.paging.PageResponse;
 import com.triageai.support.WebSliceTest;
 import com.triageai.user.Role;
+import java.net.URI;
 import java.time.Instant;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -23,6 +27,8 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.NullSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -90,10 +96,120 @@ class IncidentControllerTest {
   @Test
   @DisplayName("AC-000-02: incident endpoints need a token")
   void incidentEndpointsNeedAToken() {
-    for (var request : List.of(create(TITLE, DESCRIPTION), get(), list(""))) {
+    var requests =
+        List.of(
+            create(TITLE, DESCRIPTION),
+            get(),
+            list(""),
+            update(TITLE, DESCRIPTION),
+            changeStatus("IN_PROGRESS", null),
+            correctResolution("Fixed"));
+    for (var request : requests) {
       assertProblem(request, HttpStatus.UNAUTHORIZED, "UNAUTHENTICATED");
     }
     verifyNoInteractions(incidentService);
+  }
+
+  @ParameterizedTest
+  @EnumSource(Role.class)
+  @DisplayName("AC-000-03: every role can edit, and the service decides which incidents")
+  void everyRoleCanEdit(Role role) {
+    given(incidentService.update(new Caller(ACCOUNT, role), ID, TITLE, DESCRIPTION, 3))
+        .willReturn(INCIDENT);
+
+    assertThat(update(TITLE, DESCRIPTION).with(signedInAs(role)))
+        .hasStatusOk()
+        .bodyJson()
+        .extractingPath("$.id")
+        .isEqualTo(ID.toString());
+  }
+
+  @Test
+  @DisplayName("AC-000-03: a USER cannot change the status or the resolution")
+  void aUserCannotChangeTheStatusOrTheResolution() {
+    for (var request : List.of(changeStatus("IN_PROGRESS", null), correctResolution("Fixed"))) {
+      assertProblem(request.with(signedInAs(Role.USER)), HttpStatus.FORBIDDEN, "ACCESS_DENIED");
+    }
+    verifyNoInteractions(incidentService);
+  }
+
+  @ParameterizedTest
+  @EnumSource(
+      value = Role.class,
+      names = {"AGENT", "ADMIN"})
+  @DisplayName("AC-000-03: AGENT and ADMIN change the status and the resolution")
+  void agentsChangeTheStatusAndTheResolution(Role role) {
+    var caller = new Caller(ACCOUNT, role);
+    given(incidentService.changeStatus(caller, ID, IncidentStatus.RESOLVED, "Fixed", 3))
+        .willReturn(INCIDENT);
+    given(incidentService.changeStatus(caller, ID, IncidentStatus.IN_PROGRESS, null, 3))
+        .willReturn(INCIDENT);
+    given(incidentService.correctResolution(caller, ID, "Fixed", 3)).willReturn(INCIDENT);
+
+    for (var request :
+        List.of(
+            changeStatus("RESOLVED", "Fixed"),
+            changeStatus("IN_PROGRESS", null),
+            correctResolution("Fixed"))) {
+      assertThat(request.with(signedInAs(role)))
+          .hasStatusOk()
+          .bodyJson()
+          .extractingPath("$.id")
+          .isEqualTo(ID.toString());
+    }
+  }
+
+  @ParameterizedTest
+  @NullSource
+  @ValueSource(strings = {"", "  \n "})
+  @DisplayName("AC-002-09: resolving needs a resolution")
+  void resolvingNeedsAResolution(String resolution) {
+    assertInvalid(changeStatus("RESOLVED", resolution), "resolution");
+    verifyNoInteractions(incidentService);
+  }
+
+  @Test
+  void onlyResolvingAcceptsAResolution() {
+    assertInvalid(changeStatus("IN_PROGRESS", "Fixed"), "resolution");
+  }
+
+  @Test
+  void anUnknownStatusIsRejected() {
+    assertInvalid(changeStatus("CLOSED", null), "status");
+    assertInvalid(changeStatus(null, null), "status");
+  }
+
+  @Test
+  void everyChangeNeedsAVersion() {
+    for (String path : List.of("", "/status", "/resolution")) {
+      var request = mvc.put().uri("/api/v1/incidents/" + ID + path);
+      assertInvalid(body(request, Map.of()), "version");
+    }
+  }
+
+  static Stream<ApiException> conflicts() {
+    return Stream.of(
+        new ImportedReadOnlyException(),
+        new IncidentNotOpenException(),
+        new InvalidStatusChangeException(),
+        new NoResolutionException());
+  }
+
+  @ParameterizedTest
+  @MethodSource("conflicts")
+  @DisplayName("AC-000-04: every conflict has its own code")
+  void everyConflictHasItsOwnCode(ApiException conflict) {
+    given(incidentService.update(any(), any(), any(), any(), anyLong())).willThrow(conflict);
+    String code =
+        switch (conflict) {
+          case ImportedReadOnlyException _ -> "IMPORTED_READ_ONLY";
+          case IncidentNotOpenException _ -> "INCIDENT_NOT_OPEN";
+          case InvalidStatusChangeException _ -> "INVALID_STATUS_CHANGE";
+          default -> "NO_RESOLUTION";
+        };
+
+    assertProblem(
+        update(TITLE, DESCRIPTION).with(signedInAs(Role.AGENT)), HttpStatus.CONFLICT, code);
   }
 
   static Stream<String> invalidTitles() {
@@ -106,14 +222,18 @@ class IncidentControllerTest {
 
   @ParameterizedTest
   @MethodSource("invalidTitles")
-  void createRejectsAnInvalidTitle(String title) {
+  void invalidTitlesAreRejected(String title) {
     assertInvalid(create(title, DESCRIPTION), "title");
+    assertInvalid(update(title, DESCRIPTION), "title");
   }
 
   @ParameterizedTest
   @MethodSource("invalidLongTexts")
-  void createRejectsAnInvalidDescription(String description) {
-    assertInvalid(create(TITLE, description), "description");
+  void invalidLongTextsAreRejected(String text) {
+    assertInvalid(create(TITLE, text), "description");
+    assertInvalid(update(TITLE, text), "description");
+    assertInvalid(changeStatus("RESOLVED", text), "resolution");
+    assertInvalid(correctResolution(text), "resolution");
   }
 
   @Test
@@ -192,7 +312,7 @@ class IncidentControllerTest {
   })
   @DisplayName("AC-000-05: unknown filter values and pages outside the limits are rejected")
   void unknownFilterValuesAreRejected(String query, String field) {
-    assertInvalid(mvc.get().uri(java.net.URI.create("/api/v1/incidents?" + query)), field);
+    assertInvalid(mvc.get().uri(URI.create("/api/v1/incidents?" + query)), field);
   }
 
   @Test
@@ -204,6 +324,26 @@ class IncidentControllerTest {
   private MockMvcRequestBuilder create(String title, String description) {
     return body(
         mvc.post().uri("/api/v1/incidents"), Map.of("title", title, "description", description));
+  }
+
+  private MockMvcRequestBuilder update(String title, String description) {
+    return body(
+        mvc.put().uri("/api/v1/incidents/{id}", ID),
+        Map.of("title", title, "description", description, "version", 3));
+  }
+
+  private MockMvcRequestBuilder changeStatus(String status, String resolution) {
+    Map<String, Object> body = new HashMap<>();
+    body.put("status", status);
+    body.put("resolution", resolution);
+    body.put("version", 3);
+    return body(mvc.put().uri("/api/v1/incidents/{id}/status", ID), body);
+  }
+
+  private MockMvcRequestBuilder correctResolution(String resolution) {
+    return body(
+        mvc.put().uri("/api/v1/incidents/{id}/resolution", ID),
+        Map.of("resolution", resolution, "version", 3));
   }
 
   private MockMvcRequestBuilder get() {

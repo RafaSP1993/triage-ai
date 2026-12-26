@@ -44,8 +44,8 @@ Type, component and priority exist as columns and filters, but nothing fills the
 
 When several rules fail at once, the first one in this list answers:
 
-1. Role, `403`, only for the status and the resolution.
-2. Request format, `400`.
+1. Request format, `400`.
+2. Role, `403`, only for the status and the resolution.
 3. Visible to the caller, `404`.
 4. Imported, `409 IMPORTED_READ_ONLY`.
 5. For a USER, still `OPEN`, `409 INCIDENT_NOT_OPEN`.

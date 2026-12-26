@@ -12,9 +12,9 @@ Each task leaves the build green and includes its tests. Each one is at least on
 - [x] T3: Read one incident: own for USER, all for AGENT and ADMIN, with the reporter's email only for them. (AC-002-03, AC-002-14)
 - [x] T4: Paginated list, newest first, with only their own for a USER. (AC-002-02, AC-000-05)
 - [x] T5: Filters by status, type, component, priority, source and text, with several values. (AC-002-04)
-- [ ] T6: Edit title and description, with the version check and the read-only rule for imported incidents. (AC-002-06, AC-002-07, AC-002-11, part of AC-002-12)
-- [ ] T7: Change status: start, resolve and reopen. (AC-002-08, AC-002-09, AC-002-10, part of AC-002-12)
-- [ ] T8: Correct a resolution. (AC-002-13, the rest of AC-002-12)
+- [x] T6: Edit title and description, with the version check and the read-only rule for imported incidents. (AC-002-06, AC-002-07, AC-002-11, part of AC-002-12)
+- [x] T7: Change status: start, resolve and reopen. (AC-002-08, AC-002-09, AC-002-10, part of AC-002-12)
+- [x] T8: Correct a resolution. (AC-002-13, the rest of AC-002-12)
 
 Every task with an endpoint also tests access and error format, and updates `frontend/openapi.json`. (AC-000-02, AC-000-03, AC-000-04, AC-000-06)
 
