@@ -1,6 +1,6 @@
 # 002: Tasks
 
-Status: Draft
+Status: Approved
 Plan: [plan.md](plan.md)
 
 Each task leaves the build green and includes its tests. Each one is at least one commit, in this order, on `feat/002-incidents`.
