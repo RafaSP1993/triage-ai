@@ -1,0 +1,55 @@
+name: triage-ai
+
+services:
+  db:
+    image: pgvector/pgvector:1.0.0-pg18
+    environment:
+      POSTGRES_DB: triage
+      POSTGRES_USER: triage
+      # Local default. The database has no published port: only the backend can reach it.
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-triage-local-only}
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready --username triage --dbname triage"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    build: backend
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8080:8080"
+    healthcheck:
+      # The runtime image has no curl or wget, so bash opens the connection itself.
+      test:
+        - CMD
+        - bash
+        - -c
+        - >-
+          exec 3<>/dev/tcp/localhost/8080
+          && printf 'GET /actuator/health HTTP/1.0\r\n\r\n' >&3
+          && grep --quiet '"status":"UP"' <&3
+      interval: 5s
+      timeout: 3s
+      start_period: 60s
+      retries: 10
+
+  frontend:
+    build: frontend
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:4200:8080"
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--spider", "http://127.0.0.1:8080/"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  db-data:
