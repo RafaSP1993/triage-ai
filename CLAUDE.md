@@ -49,6 +49,16 @@ Update this list in the same pull request that changes a command.
 
 ## Git
 
+Claude manages the repository, so the owner does not have to run Git commands:
+
+- Creates the branches, makes the commits, pushes them and opens the pull requests.
+- Keeps each pull request healthy: fixes failing checks, resolves conflicts and answers reviews.
+- Merges into `main` only when the owner asks for that pull request, and with every check green. Then
+  deletes the branch and starts the next one from the updated `main`.
+- Never rewrites the history of `main` and never commits to it directly.
+
+Conventions:
+
 - Branches: `feat/NNN-short-name`, `fix/short-name`, `docs/short-name`, `chore/short-name`.
 - Commits: Conventional Commits, imperative mood, for example `feat(incident): add status filter`.
 
