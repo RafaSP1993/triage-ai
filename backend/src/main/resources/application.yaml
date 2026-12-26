@@ -8,6 +8,16 @@ spring:
       ddl-auto: validate
     properties:
       hibernate.jdbc.time_zone: UTC
+  ai:
+    model:
+      # Only embeddings, until classification arrives.
+      embedding: ollama
+      chat: none
+      decision: none
+    ollama:
+      base-url: ${OLLAMA_URL:http://localhost:11434}
+      embedding:
+        model: ${triage.embedding.model}
 
 springdoc:
   default-produces-media-type: application/json
@@ -22,6 +32,10 @@ triage:
   admin:
     email: ${ADMIN_EMAIL:}
     password: ${ADMIN_PASSWORD:}
+  embedding:
+    model: ${EMBEDDING_MODEL:qwen3-embedding:0.6b}
+  import:
+    limit: ${IMPORT_LIMIT:3000}
 
 management:
   endpoints:
@@ -32,3 +46,21 @@ management:
     health:
       probes:
         enabled: true
+
+---
+# The import command. The security rules need a web server, so it listens where nobody can call it:
+# a random port that only its own container sees. It ends when the work is done.
+spring:
+  config:
+    activate:
+      on-profile: import
+server:
+  port: 0
+  address: 127.0.0.1
+# Only what the person who runs the command needs to read.
+logging:
+  level:
+    root: warn
+    com.triageai: info
+    com.triageai.shared.security: error
+    org.springdoc: error

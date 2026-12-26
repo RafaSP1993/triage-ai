@@ -6,11 +6,16 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
-/** Creates the first ADMIN at startup, or stops the application if its settings are not valid. */
+/**
+ * Creates the first ADMIN at startup, or stops the application if its settings are not valid. The
+ * import command has nothing to do with accounts, so it leaves this out.
+ */
 @Component
+@Profile("!import")
 class AdminBootstrap implements ApplicationRunner {
 
   private static final Logger log = LoggerFactory.getLogger(AdminBootstrap.class);
