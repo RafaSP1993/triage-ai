@@ -21,8 +21,6 @@ flowchart LR
 
 ```text
 triage-ai/
-  CLAUDE.md
-  .claude/            rules and shared settings
   backend/            Spring Boot, one Maven module
   frontend/           Angular
   docs/               architecture, tech stack, specs, ADRs
