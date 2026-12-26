@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -23,6 +24,11 @@ import org.eclipse.jgit.transport.RefSpec;
 import org.eclipse.jgit.transport.TagOpt;
 import org.eclipse.jgit.transport.Transport;
 import org.eclipse.jgit.transport.URIish;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.core.retry.RetryException;
+import org.springframework.core.retry.RetryPolicy;
+import org.springframework.core.retry.RetryTemplate;
 import org.springframework.stereotype.Component;
 import org.springframework.util.FileSystemUtils;
 
@@ -30,6 +36,7 @@ import org.springframework.util.FileSystemUtils;
 @Component
 class KafkaCommits {
 
+  private static final Logger log = LoggerFactory.getLogger(KafkaCommits.class);
   private static final String SERVER = "The Git server of Kafka";
   private static final Pattern KEY = Pattern.compile("KAFKA-\\d+", Pattern.CASE_INSENSITIVE);
   private static final String REVERT = "revert";
@@ -69,7 +76,22 @@ class KafkaCommits {
     } catch (IOException | URISyntaxException e) {
       throw new KafkaImportStoppedException("The Git history of Kafka could not be read.", e);
     } finally {
-      FileSystemUtils.deleteRecursively(folder == null ? null : folder.toFile());
+      if (folder != null) {
+        delete(folder);
+      }
+    }
+  }
+
+  /**
+   * JGit measures the disk from another thread and can add a file while the folder is being
+   * deleted, so one attempt is not always enough.
+   */
+  private static void delete(Path folder) {
+    var policy = RetryPolicy.builder().maxRetries(50).delay(Duration.ofMillis(100)).build();
+    try {
+      new RetryTemplate(policy).execute(() -> FileSystemUtils.deleteRecursively(folder));
+    } catch (RetryException e) {
+      log.warn("The temporary folder {} could not be deleted. It has names of authors.", folder);
     }
   }
 

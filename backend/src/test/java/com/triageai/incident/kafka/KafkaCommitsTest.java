@@ -12,6 +12,7 @@ import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -67,7 +68,7 @@ class KafkaCommitsTest {
         .containsEntry("KAFKA-1", "Solution");
   }
 
-  @Test
+  @RepeatedTest(10) // The deletion used to fail only sometimes.
   @DisplayName("AC-003-05: the folder with the authors is deleted, also after an error")
   void deletesTheTemporaryFolder() throws Exception {
     List<Path> before = temporaryFolders();
@@ -78,7 +79,7 @@ class KafkaCommitsTest {
     assertThatThrownBy(missing::readSolutions)
         .isInstanceOf(KafkaImportStoppedException.class)
         .hasMessage("The Git server of Kafka did not answer after 4 attempts.");
-    assertThat(temporaryFolders()).isEqualTo(before);
+    assertThat(temporaryFolders()).isSubsetOf(before);
   }
 
   private static KafkaCommits read(String gitUrl) {
