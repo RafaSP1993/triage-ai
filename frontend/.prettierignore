@@ -1,5 +1,7 @@
 .angular
 dist
+openapi.json
 package-lock.json
 playwright-report
+src/app/api
 test-results

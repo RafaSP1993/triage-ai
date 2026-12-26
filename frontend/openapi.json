@@ -232,8 +232,7 @@
             "format" : "uuid"
           },
           "role" : {
-            "type" : "string",
-            "enum" : [ "USER", "AGENT", "ADMIN" ]
+            "$ref" : "#/components/schemas/Role"
           }
         },
         "required" : [ "createdAt", "email", "id", "role" ]
@@ -242,8 +241,7 @@
         "type" : "object",
         "properties" : {
           "role" : {
-            "type" : "string",
-            "enum" : [ "USER", "AGENT", "ADMIN" ]
+            "$ref" : "#/components/schemas/Role"
           }
         },
         "required" : [ "role" ]
@@ -363,6 +361,10 @@
           }
         },
         "required" : [ "code", "detail", "status", "title" ]
+      },
+      "Role" : {
+        "type" : "string",
+        "enum" : [ "USER", "AGENT", "ADMIN" ]
       }
     },
     "securitySchemes" : {

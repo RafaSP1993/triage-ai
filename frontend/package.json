@@ -9,7 +9,12 @@
     "test:watch": "ng test",
     "lint": "eslint . --max-warnings 0 && prettier --check .",
     "format": "prettier --write .",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "api": "ng-openapi-gen",
+    "prestart": "npm run --silent api",
+    "prebuild": "npm run --silent api",
+    "pretest": "npm run --silent api",
+    "prelint": "npm run --silent api"
   },
   "private": true,
   "packageManager": "npm@11.21.3",
@@ -33,6 +38,7 @@
     "angular-eslint": "22.9.0",
     "eslint": "10.17.0",
     "jsdom": "31.3.0",
+    "ng-openapi-gen": "1.1.1",
     "prettier": "3.10.3",
     "typescript": "6.0.3",
     "typescript-eslint": "8.77.0",

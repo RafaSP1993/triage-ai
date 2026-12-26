@@ -3,7 +3,7 @@ import { defineConfig, globalIgnores } from 'eslint/config';
 import tseslint from 'typescript-eslint';
 
 export default defineConfig([
-  globalIgnores(['.angular/', 'dist/', 'playwright-report/', 'test-results/']),
+  globalIgnores(['.angular/', 'dist/', 'playwright-report/', 'src/app/api/', 'test-results/']),
   {
     files: ['**/*.ts'],
     extends: [
