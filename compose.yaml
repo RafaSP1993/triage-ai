@@ -23,6 +23,8 @@ services:
       SPRING_DATASOURCE_USERNAME: triage
       SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-triage-local-only}
       JWT_SECRET: ${JWT_SECRET:-}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
     depends_on:
       db:
         condition: service_healthy
