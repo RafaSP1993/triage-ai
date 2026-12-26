@@ -29,7 +29,7 @@ Before T1, `main` holds the approved documents and the GitHub repository is publ
 
 ## Frontend
 
-- [ ] T15: Generated API client, session store, interceptor and guards. (AC-001-05)
+- [x] T15: Generated API client, session store, interceptor and guards. (AC-001-05)
 - [ ] T16: Sign-up and login pages, with the return to the requested page. (AC-001-01, AC-001-03)
 - [ ] T17: Account page and logout, with loading and failed states. (AC-000-10)
 - [ ] T18: Administration page: accounts, pages and role selector, with loading, empty and failed states. (AC-001-08, AC-001-09, AC-000-10)
