@@ -37,5 +37,5 @@ Before T1, `main` holds the approved documents and the GitHub repository is publ
 ## Closing
 
 - [x] T19: The two Playwright journeys, one of them with the keyboard only. (AC-000-01, AC-001-08, AC-000-10)
-- [ ] T20: README: how to start, variables, first ADMIN, known limits and required checks.
+- [x] T20: README: how to start, variables, first ADMIN, known limits and required checks.
 - [ ] T21: The owner makes `backend`, `frontend` and `e2e` required in GitHub; a pull request with a failing test is then checked once. (AC-001-11)
