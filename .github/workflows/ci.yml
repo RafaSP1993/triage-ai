@@ -62,8 +62,19 @@ jobs:
         working-directory: frontend
       - run: npx playwright install --with-deps chromium
         working-directory: frontend
-      - run: npm run e2e
+      - name: Sign up and log in on a clean clone
+        run: npm run e2e -- session
         working-directory: frontend
+      # As the README explains: set the variables and start again.
+      - name: Create the first ADMIN
+        run: docker compose up --detach --wait
+        env: &admin
+          ADMIN_EMAIL: admin@example.com
+          ADMIN_PASSWORD: only-for-this-ci-run
+      - name: Manage roles as the ADMIN
+        run: npm run e2e -- administration
+        working-directory: frontend
+        env: *admin
       - if: failure()
         run: docker compose logs --no-color
       - if: failure()
