@@ -683,6 +683,14 @@
             "type" : "string",
             "format" : "uuid"
           },
+          "jiraKey" : {
+            "type" : [ "string", "null" ],
+            "description" : "Only if imported"
+          },
+          "jiraUrl" : {
+            "type" : [ "string", "null" ],
+            "description" : "The original incident. Only if imported"
+          },
           "priority" : {
             "anyOf" : [ {
               "$ref" : "#/components/schemas/IncidentPriority"
@@ -729,7 +737,7 @@
             "description" : "Send it back with a change, to detect that someone else saved first"
           }
         },
-        "required" : [ "component", "createdAt", "description", "id", "priority", "reporterEmail", "resolution", "resolvedAt", "source", "status", "title", "type", "updatedAt", "version" ]
+        "required" : [ "component", "createdAt", "description", "id", "jiraKey", "jiraUrl", "priority", "reporterEmail", "resolution", "resolvedAt", "source", "status", "title", "type", "updatedAt", "version" ]
       },
       "IncidentSource" : {
         "type" : "string",
