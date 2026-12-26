@@ -7,7 +7,7 @@ Each task leaves the build green and includes its tests. Each one is at least on
 
 ## Backend
 
-- [ ] T1: `incident` table with its constraints, catalogue enums, entity and repository, tested on real PostgreSQL.
+- [x] T1: `incident` table with its constraints, catalogue enums, entity and repository, tested on real PostgreSQL.
 - [ ] T2: Create an incident, with the text limits, the rejection of `U+0000` and the text kept out of the logs. The API document and the generated client describe the empty values. (AC-002-01)
 - [ ] T3: Read one incident: own for USER, all for AGENT and ADMIN, with the reporter's email only for them. (AC-002-03, AC-002-14)
 - [ ] T4: Paginated list, newest first, with only their own for a USER. (AC-002-02, AC-000-05)
