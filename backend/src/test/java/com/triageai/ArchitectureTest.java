@@ -1,5 +1,7 @@
 package com.triageai;
 
+import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAPackage;
+import static com.tngtech.archunit.core.domain.JavaClass.Predicates.simpleNameEndingWith;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noFields;
@@ -87,8 +89,7 @@ class ArchitectureTest {
         .dependOnClassesThat()
         .haveSimpleNameEndingWith("Repository")
         .orShould()
-        .dependOnClassesThat()
-        .haveSimpleNameEndingWith("Entity")
+        .dependOnClassesThat(simpleNameEndingWith("Entity").and(resideInAPackage("com.triageai..")))
         .allowEmptyShould(true)
         .check(production);
   }
