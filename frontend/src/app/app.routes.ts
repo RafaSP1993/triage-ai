@@ -1,3 +1,33 @@
 import { Routes } from '@angular/router';
 
-export const routes: Routes = [];
+import { adminGuard, signedInGuard, visitorGuard } from './core/auth/guards';
+
+export const routes: Routes = [
+  { path: '', pathMatch: 'full', redirectTo: 'account' },
+  {
+    path: 'login',
+    title: 'Log in · TriageAI',
+    canActivate: [visitorGuard],
+    loadComponent: () => import('./features/auth/login-page').then((m) => m.LoginPage),
+  },
+  {
+    path: 'signup',
+    title: 'Sign up · TriageAI',
+    canActivate: [visitorGuard],
+    loadComponent: () => import('./features/auth/sign-up-page').then((m) => m.SignUpPage),
+  },
+  {
+    path: 'account',
+    title: 'My account · TriageAI',
+    canActivate: [signedInGuard],
+    loadComponent: () => import('./features/account/account-page').then((m) => m.AccountPage),
+  },
+  {
+    path: 'admin/users',
+    title: 'Accounts · TriageAI',
+    canActivate: [signedInGuard, adminGuard],
+    loadComponent: () =>
+      import('./features/administration/accounts-page').then((m) => m.AccountsPage),
+  },
+  { path: '**', redirectTo: '' },
+];

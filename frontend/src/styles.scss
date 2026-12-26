@@ -24,3 +24,15 @@ body {
   color: var(--mat-sys-on-surface);
   font: var(--mat-sys-body-large);
 }
+
+h1 {
+  font: var(--mat-sys-headline-medium);
+}
+
+a {
+  color: var(--mat-sys-primary);
+}
+
+.error {
+  color: var(--mat-sys-error);
+}
