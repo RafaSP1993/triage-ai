@@ -49,10 +49,9 @@ the defaults in Spring AI are older models.
 | `org.bouncycastle:bcprov-jdk18on` | 1.87 | Required by Spring Security's Argon2 encoder |
 
 Tests: `spring-boot-starter-webmvc-test`, `-data-jpa-test`, `-security-test`,
-`spring-boot-testcontainers`, `testcontainers-postgresql`, `testcontainers-junit-jupiter` (managed)
-and `archunit` 1.5.1.
+`spring-boot-testcontainers`, `testcontainers-postgresql` (managed) and `archunit` 1.5.1.
 
-Build: Spotless 3.12.0, Checkstyle 14.5.0 with its Maven plugin 3.6.0, JaCoCo 0.8.16.
+Build: Spotless 3.12.0 with google-java-format 2.0.0, Checkstyle 14.5.0 with its Maven plugin 3.6.0, JaCoCo 0.8.16.
 
 ## Frontend dependencies
 

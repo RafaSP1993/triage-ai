@@ -1,0 +1,33 @@
+<header>
+  <mat-toolbar>
+    <a class="brand" routerLink="/">TriageAI</a>
+    <nav aria-label="Main">
+      @if (auth.account()) {
+        @if (auth.isAdmin()) {
+          <a
+            matButton
+            routerLink="/admin/users"
+            routerLinkActive="current"
+            ariaCurrentWhenActive="page"
+          >
+            Accounts
+          </a>
+        }
+        <a matButton routerLink="/account" routerLinkActive="current" ariaCurrentWhenActive="page">
+          My account
+        </a>
+        <button matButton type="button" (click)="logOut()">Log out</button>
+      } @else {
+        <a matButton routerLink="/login" routerLinkActive="current" ariaCurrentWhenActive="page">
+          Log in
+        </a>
+        <a matButton routerLink="/signup" routerLinkActive="current" ariaCurrentWhenActive="page">
+          Sign up
+        </a>
+      }
+    </nav>
+  </mat-toolbar>
+</header>
+<main>
+  <router-outlet />
+</main>

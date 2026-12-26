@@ -1,0 +1,23 @@
+<h1>Sign up</h1>
+<form [formRoot]="signUpForm">
+  <mat-form-field>
+    <mat-label>Email</mat-label>
+    <input matInput type="email" autocomplete="username" [formField]="signUpForm.email" />
+    @for (error of signUpForm.email().errors(); track error.kind) {
+      <mat-error>{{ error.message }}</mat-error>
+    }
+  </mat-form-field>
+  <mat-form-field>
+    <mat-label>Password</mat-label>
+    <input matInput type="password" autocomplete="new-password" [formField]="signUpForm.password" />
+    <mat-hint>{{ passwordHint }}</mat-hint>
+    @for (error of signUpForm.password().errors(); track error.kind) {
+      <mat-error>{{ error.message }}</mat-error>
+    }
+  </mat-form-field>
+  @if (failure(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+  <button matButton="filled" type="submit" [disabled]="signUpForm().submitting()">Sign up</button>
+</form>
+<p>Already have an account? <a routerLink="/login" queryParamsHandling="preserve">Log in</a></p>
