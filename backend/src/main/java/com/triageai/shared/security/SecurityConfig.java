@@ -15,7 +15,10 @@ import org.springframework.security.web.SecurityFilterChain;
 class SecurityConfig {
 
   @Bean
-  SecurityFilterChain apiSecurity(HttpSecurity http) {
+  SecurityFilterChain apiSecurity(
+      HttpSecurity http,
+      AccountAuthenticationConverter authenticationConverter,
+      SecurityProblemHandler problemHandler) {
     return http
         // The token travels in a header, never in a cookie, so a forged request cannot carry it.
         .csrf(AbstractHttpConfigurer::disable)
@@ -40,6 +43,13 @@ class SecurityConfig {
                 .permitAll()
                 .anyRequest()
                 .authenticated())
+        .oauth2ResourceServer(server ->
+            server
+                .jwt(jwt -> jwt.jwtAuthenticationConverter(authenticationConverter))
+                .authenticationEntryPoint(problemHandler)
+                .accessDeniedHandler(problemHandler))
+        .exceptionHandling(errors ->
+            errors.authenticationEntryPoint(problemHandler).accessDeniedHandler(problemHandler))
         .build();
   }
 }

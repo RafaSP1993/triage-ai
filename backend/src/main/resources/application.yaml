@@ -9,6 +9,10 @@ spring:
     properties:
       hibernate.jdbc.time_zone: UTC
 
+triage:
+  security:
+    jwt-secret: ${JWT_SECRET:}
+
 management:
   endpoints:
     web:
