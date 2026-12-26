@@ -1,0 +1,49 @@
+<section aria-labelledby="work">
+  <h2 id="work">Work on this incident</h2>
+  <p role="status">{{ confirmation() }}</p>
+  @if (failure(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+
+  @if (writing(); as mode) {
+    <form [formRoot]="resolutionForm">
+      <mat-form-field>
+        <mat-label>How was it solved?</mat-label>
+        <textarea matInput rows="6" [formField]="resolutionForm.resolution"></textarea>
+        <mat-hint>The reporter can read it.</mat-hint>
+        @for (error of resolutionForm.resolution().errors(); track error.kind) {
+          <mat-error>{{ error.message }}</mat-error>
+        }
+      </mat-form-field>
+      <div class="actions">
+        <button matButton="filled" type="submit" [disabled]="isSaving()">
+          {{ mode === 'resolve' ? 'Mark as resolved' : 'Save resolution' }}
+        </button>
+        <button matButton type="button" (click)="cancel()">Cancel</button>
+      </div>
+    </form>
+  } @else {
+    <div class="actions">
+      @switch (incident().status) {
+        @case ('OPEN') {
+          <button matButton="outlined" type="button" [disabled]="isSaving()" (click)="start()">
+            Start work
+          </button>
+        }
+        @case ('RESOLVED') {
+          <button matButton="outlined" type="button" [disabled]="isSaving()" (click)="start()">
+            Reopen
+          </button>
+        }
+      }
+      @if (incident().status !== 'RESOLVED') {
+        <button matButton="filled" type="button" (click)="write('resolve')">Resolve</button>
+      }
+      @if (incident().resolution) {
+        <button matButton="outlined" type="button" (click)="write('correct')">
+          Correct resolution
+        </button>
+      }
+    </div>
+  }
+</section>

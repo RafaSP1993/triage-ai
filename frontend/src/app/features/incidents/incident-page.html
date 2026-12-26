@@ -1,0 +1,61 @@
+<p><a routerLink="/incidents">All incidents</a></p>
+<!-- The value comes first: it stays while reloading, and so does a resolution being written. -->
+@if (incident.hasValue()) {
+  @let details = incident.value();
+  <h1 class="text">{{ details.title }}</h1>
+  <dl>
+    <dt>Status</dt>
+    <dd>{{ statuses[details.status] }}</dd>
+    <dt>Classification</dt>
+    <dd>{{ classificationOf(details) }}</dd>
+    <dt>Source</dt>
+    <dd>{{ sources[details.source] }}</dd>
+    @if (details.reporterEmail) {
+      <dt>Reported by</dt>
+      <dd>{{ details.reporterEmail }}</dd>
+    }
+    <dt>Created</dt>
+    <dd>{{ details.createdAt | date: 'medium' }}</dd>
+    <dt>Updated</dt>
+    <dd>{{ details.updatedAt | date: 'medium' }}</dd>
+    @if (details.resolvedAt) {
+      <dt>Resolved</dt>
+      <dd>{{ details.resolvedAt | date: 'medium' }}</dd>
+    }
+  </dl>
+
+  <section aria-labelledby="description">
+    <h2 id="description">Description</h2>
+    <p class="text">{{ details.description }}</p>
+    @if (canEdit(details, auth.handlesIncidents())) {
+      <a matButton="outlined" [routerLink]="['/incidents', details.id, 'edit']">Edit</a>
+    }
+  </section>
+
+  @if (details.resolution) {
+    <section aria-labelledby="resolution">
+      <h2 id="resolution">
+        {{ details.status === 'RESOLVED' ? 'Resolution' : 'Previous resolution' }}
+      </h2>
+      <p class="text">{{ details.resolution }}</p>
+    </section>
+  }
+
+  @if (auth.handlesIncidents()) {
+    @if (details.source === 'APPLICATION') {
+      <app-incident-work
+        [incident]="details"
+        (changed)="incident.set($event)"
+        (outdated)="incident.reload()"
+      />
+    } @else {
+      <p>Imported incidents cannot be changed.</p>
+    }
+  }
+} @else if (incident.error(); as error) {
+  <h1>Incident</h1>
+  <app-load-failure [error]="error" (retry)="incident.reload()" />
+} @else {
+  <h1>Incident</h1>
+  <p role="status">Loading the incident…</p>
+}

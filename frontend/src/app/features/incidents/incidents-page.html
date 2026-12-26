@@ -1,0 +1,90 @@
+<div class="heading">
+  <h1>Incidents</h1>
+  <a matButton="filled" routerLink="/incidents/new">Report an incident</a>
+</div>
+
+<section class="filters" aria-label="Filters">
+  <form class="search" role="search" [formRoot]="searchForm">
+    <mat-form-field subscriptSizing="dynamic">
+      <mat-label>Words in the title or description</mat-label>
+      <input matInput type="search" [formField]="searchForm.text" />
+      @for (error of searchForm.text().errors(); track error.kind) {
+        <mat-error>{{ error.message }}</mat-error>
+      }
+    </mat-form-field>
+    <button matButton="outlined" type="submit">Search</button>
+  </form>
+  @for (select of selects(); track select.name) {
+    <mat-form-field subscriptSizing="dynamic">
+      <mat-label>{{ select.label }}</mat-label>
+      <mat-select
+        multiple
+        [value]="select.value"
+        (selectionChange)="filter(select.name, $event.value)"
+      >
+        @for (option of select.options | keyvalue: inOrder; track option.key) {
+          <mat-option [value]="option.key">{{ option.value }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  }
+  @if (isFiltered()) {
+    <a matButton routerLink="/incidents">Clear filters</a>
+  }
+</section>
+
+@if (incidents.isLoading()) {
+  <p role="status">Loading incidents…</p>
+} @else if (incidents.error(); as error) {
+  <app-load-failure [error]="error" (retry)="incidents.reload()" />
+} @else if (incidents.value(); as result) {
+  @if (result.items.length > 0) {
+    <div class="table">
+      <table mat-table aria-label="Incidents" [dataSource]="result.items">
+        <ng-container matColumnDef="title">
+          <th *matHeaderCellDef mat-header-cell scope="col">Title</th>
+          <td *matCellDef="let incident" mat-cell class="title">
+            <a [routerLink]="['/incidents', incident.id]">{{ incident.title }}</a>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="status">
+          <th *matHeaderCellDef mat-header-cell scope="col">Status</th>
+          <td *matCellDef="let incident" mat-cell>{{ statusOf(incident) }}</td>
+        </ng-container>
+        <ng-container matColumnDef="classification">
+          <th *matHeaderCellDef mat-header-cell scope="col">Classification</th>
+          <td *matCellDef="let incident" mat-cell>{{ classificationOf(incident) }}</td>
+        </ng-container>
+        <ng-container matColumnDef="source">
+          <th *matHeaderCellDef mat-header-cell scope="col">Source</th>
+          <td *matCellDef="let incident" mat-cell>{{ sourceOf(incident) }}</td>
+        </ng-container>
+        <ng-container matColumnDef="createdAt">
+          <th *matHeaderCellDef mat-header-cell scope="col">Created</th>
+          <td *matCellDef="let incident" mat-cell>{{ incident.createdAt | date: 'mediumDate' }}</td>
+        </ng-container>
+        <tr *matHeaderRowDef="columns" mat-header-row></tr>
+        <tr *matRowDef="let row; columns: columns" mat-row></tr>
+      </table>
+    </div>
+  } @else if (result.totalItems > 0) {
+    <p role="status">There are no incidents on this page. Go back to an earlier one.</p>
+  } @else if (isFiltered()) {
+    <p role="status">
+      No incident matches these filters. <a routerLink="/incidents">Show all incidents</a>
+    </p>
+  } @else {
+    <p role="status">
+      {{ auth.handlesIncidents() ? 'There are no incidents yet.' : 'You have no incidents yet.' }}
+    </p>
+  }
+}
+
+<mat-paginator
+  aria-label="Pages of incidents"
+  [length]="totalItems()"
+  [pageIndex]="page()"
+  [pageSize]="size()"
+  [pageSizeOptions]="[20, 50, 100]"
+  (page)="openPage($event)"
+/>

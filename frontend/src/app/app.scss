@@ -1,5 +1,11 @@
 mat-toolbar {
-  gap: 0.5rem;
+  // On a narrow screen the menu moves to a second line, or its last items would be cut off.
+  flex-wrap: wrap;
+  height: auto;
+  min-height: var(--mat-toolbar-standard-height, 4rem);
+  gap: 0 0.5rem;
+  padding-block: 0.5rem;
+  box-sizing: border-box;
   border-bottom: 1px solid var(--mat-sys-outline-variant);
 }
 
@@ -11,6 +17,7 @@ mat-toolbar {
 
 nav {
   display: flex;
+  flex-wrap: wrap;
   margin-left: auto;
 }
 

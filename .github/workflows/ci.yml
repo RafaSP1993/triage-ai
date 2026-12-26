@@ -71,8 +71,8 @@ jobs:
         env: &admin
           ADMIN_EMAIL: admin@example.com
           ADMIN_PASSWORD: only-for-this-ci-run
-      - name: Manage roles as the ADMIN
-        run: npm run e2e -- administration
+      - name: Manage roles and incidents
+        run: npm run e2e -- administration incidents
         working-directory: frontend
         env: *admin
       - if: failure()

@@ -3,6 +3,7 @@ package com.triageai.support;
 import java.util.Map;
 import java.util.UUID;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
 import org.springframework.test.web.servlet.client.EntityExchangeResult;
 import org.springframework.test.web.servlet.client.RestTestClient;
 import tools.jackson.databind.JsonNode;
@@ -44,6 +45,17 @@ public final class Accounts {
     return api.get()
         .uri(path)
         .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+        .exchange()
+        .returnResult(String.class);
+  }
+
+  /** Sends a body with a token. */
+  public EntityExchangeResult<String> send(
+      HttpMethod method, String path, Object body, String token) {
+    return api.method(method)
+        .uri(path)
+        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+        .body(body)
         .exchange()
         .returnResult(String.class);
   }

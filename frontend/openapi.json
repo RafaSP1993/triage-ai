@@ -51,6 +51,330 @@
         "tags" : [ "Authentication" ]
       }
     },
+    "/api/v1/incidents" : {
+      "get" : {
+        "operationId" : "listIncidents",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/IncidentStatus"
+            }
+          }
+        }, {
+          "in" : "query",
+          "name" : "type",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/IncidentType"
+            }
+          }
+        }, {
+          "in" : "query",
+          "name" : "component",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/IncidentComponent"
+            }
+          }
+        }, {
+          "in" : "query",
+          "name" : "priority",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/IncidentPriority"
+            }
+          }
+        }, {
+          "in" : "query",
+          "name" : "source",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/IncidentSource"
+            }
+          }
+        }, {
+          "description" : "Words that must all appear in the title or the description",
+          "in" : "query",
+          "name" : "text",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0,
+            "pattern" : "[^\\x00]*"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0,
+            "maximum" : 1000000,
+            "minimum" : 0
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20,
+            "maximum" : 100,
+            "minimum" : 1
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseIncidentSummaryResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Any error, as Problem Details"
+          }
+        },
+        "tags" : [ "Incidents" ]
+      },
+      "post" : {
+        "operationId" : "createIncident",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateIncidentRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IncidentResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Any error, as Problem Details"
+          }
+        },
+        "tags" : [ "Incidents" ]
+      }
+    },
+    "/api/v1/incidents/{id}" : {
+      "get" : {
+        "operationId" : "getIncident",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IncidentResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Any error, as Problem Details"
+          }
+        },
+        "tags" : [ "Incidents" ]
+      },
+      "put" : {
+        "operationId" : "updateIncident",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateIncidentRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IncidentResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Any error, as Problem Details"
+          }
+        },
+        "tags" : [ "Incidents" ]
+      }
+    },
+    "/api/v1/incidents/{id}/resolution" : {
+      "put" : {
+        "operationId" : "correctResolution",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CorrectResolutionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IncidentResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Any error, as Problem Details"
+          }
+        },
+        "tags" : [ "Incidents" ]
+      }
+    },
+    "/api/v1/incidents/{id}/status" : {
+      "put" : {
+        "operationId" : "changeStatus",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ChangeStatusRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IncidentResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Any error, as Problem Details"
+          }
+        },
+        "tags" : [ "Incidents" ]
+      }
+    },
     "/api/v1/users" : {
       "get" : {
         "operationId" : "listAccounts",
@@ -246,6 +570,60 @@
         },
         "required" : [ "role" ]
       },
+      "ChangeStatusRequest" : {
+        "type" : "object",
+        "properties" : {
+          "resolution" : {
+            "type" : "string",
+            "description" : "Required to change to RESOLVED, and not accepted otherwise",
+            "maxLength" : 32767,
+            "minLength" : 0,
+            "pattern" : "[^\\x00]*"
+          },
+          "status" : {
+            "$ref" : "#/components/schemas/IncidentStatus"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "status", "version" ]
+      },
+      "CorrectResolutionRequest" : {
+        "type" : "object",
+        "properties" : {
+          "resolution" : {
+            "type" : "string",
+            "maxLength" : 32767,
+            "minLength" : 0,
+            "pattern" : "[^\\x00]*"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "resolution", "version" ]
+      },
+      "CreateIncidentRequest" : {
+        "type" : "object",
+        "properties" : {
+          "description" : {
+            "type" : "string",
+            "maxLength" : 32767,
+            "minLength" : 0,
+            "pattern" : "[^\\x00]*"
+          },
+          "title" : {
+            "type" : "string",
+            "maxLength" : 255,
+            "minLength" : 0,
+            "pattern" : "[^\\x00]*"
+          }
+        },
+        "required" : [ "description", "title" ]
+      },
       "CreateUserRequest" : {
         "type" : "object",
         "properties" : {
@@ -275,6 +653,139 @@
           }
         },
         "required" : [ "field", "message" ]
+      },
+      "IncidentComponent" : {
+        "type" : "string",
+        "enum" : [ "STREAMS", "CLIENTS", "BROKER", "KRAFT", "CONNECT", "SECURITY", "TOOLS", "BUILD_AND_TESTS", "DOCUMENTATION", "OTHER" ]
+      },
+      "IncidentPriority" : {
+        "type" : "string",
+        "enum" : [ "BLOCKER", "CRITICAL", "MAJOR", "MINOR", "TRIVIAL" ]
+      },
+      "IncidentResponse" : {
+        "type" : "object",
+        "properties" : {
+          "component" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/IncidentComponent"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "priority" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/IncidentPriority"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "reporterEmail" : {
+            "type" : [ "string", "null" ],
+            "description" : "Only for AGENT and ADMIN, and never if imported"
+          },
+          "resolution" : {
+            "type" : [ "string", "null" ],
+            "description" : "Kept when the incident is reopened"
+          },
+          "resolvedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time",
+            "description" : "Only while the incident is RESOLVED"
+          },
+          "source" : {
+            "$ref" : "#/components/schemas/IncidentSource"
+          },
+          "status" : {
+            "$ref" : "#/components/schemas/IncidentStatus"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "type" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/IncidentType"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Send it back with a change, to detect that someone else saved first"
+          }
+        },
+        "required" : [ "component", "createdAt", "description", "id", "priority", "reporterEmail", "resolution", "resolvedAt", "source", "status", "title", "type", "updatedAt", "version" ]
+      },
+      "IncidentSource" : {
+        "type" : "string",
+        "enum" : [ "APPLICATION", "KAFKA_JIRA" ]
+      },
+      "IncidentStatus" : {
+        "type" : "string",
+        "enum" : [ "OPEN", "IN_PROGRESS", "RESOLVED" ]
+      },
+      "IncidentSummaryResponse" : {
+        "type" : "object",
+        "properties" : {
+          "component" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/IncidentComponent"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "priority" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/IncidentPriority"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "source" : {
+            "$ref" : "#/components/schemas/IncidentSource"
+          },
+          "status" : {
+            "$ref" : "#/components/schemas/IncidentStatus"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "type" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/IncidentType"
+            }, {
+              "type" : "null"
+            } ]
+          }
+        },
+        "required" : [ "component", "createdAt", "id", "priority", "source", "status", "title", "type" ]
+      },
+      "IncidentType" : {
+        "type" : "string",
+        "enum" : [ "BUG", "IMPROVEMENT", "NEW_FEATURE", "TASK" ]
       },
       "LoginRequest" : {
         "type" : "object",
@@ -331,6 +842,30 @@
         },
         "required" : [ "items", "page", "size", "totalItems" ]
       },
+      "PageResponseIncidentSummaryResponse" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/IncidentSummaryResponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalItems" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "items", "page", "size", "totalItems" ]
+      },
       "Problem" : {
         "type" : "object",
         "description" : "Problem Details (RFC 9457) with a stable code",
@@ -365,6 +900,28 @@
       "Role" : {
         "type" : "string",
         "enum" : [ "USER", "AGENT", "ADMIN" ]
+      },
+      "UpdateIncidentRequest" : {
+        "type" : "object",
+        "properties" : {
+          "description" : {
+            "type" : "string",
+            "maxLength" : 32767,
+            "minLength" : 0,
+            "pattern" : "[^\\x00]*"
+          },
+          "title" : {
+            "type" : "string",
+            "maxLength" : 255,
+            "minLength" : 0,
+            "pattern" : "[^\\x00]*"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "description", "title", "version" ]
       }
     },
     "securitySchemes" : {

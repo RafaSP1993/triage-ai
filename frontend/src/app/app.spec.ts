@@ -29,12 +29,13 @@ describe('App', () => {
 
   it('shows the administration only to an ADMIN', async () => {
     expect(await menu(await openAccountOf({ ...ANA, role: 'ADMIN' }))).toEqual([
+      'Incidents',
       'Accounts',
       'My account',
       'Log out',
     ]);
     TestBed.resetTestingModule();
-    expect(await menu(await openAccountOf(ANA))).toEqual(['My account', 'Log out']);
+    expect(await menu(await openAccountOf(ANA))).toEqual(['Incidents', 'My account', 'Log out']);
   });
 
   it('forgets the session on logout', async () => {

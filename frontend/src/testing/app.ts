@@ -7,7 +7,7 @@ import { MatFormFieldHarness } from '@angular/material/form-field/testing';
 import { MatInputHarness } from '@angular/material/input/testing';
 import { Router } from '@angular/router';
 
-import { AccountResponse, LoginResponse, Problem } from '../app/api/models';
+import { AccountResponse, IncidentResponse, LoginResponse, Problem } from '../app/api/models';
 import { App } from '../app/app';
 import { appConfig } from '../app/app.config';
 
@@ -16,6 +16,30 @@ export const ANA: AccountResponse = {
   email: 'ana@example.com',
   role: 'USER',
   createdAt: '2026-01-01T10:00:00Z',
+};
+
+export const AGENT: AccountResponse = {
+  ...ANA,
+  id: '7f0c1a52-0000-4000-8000-000000000002',
+  email: 'agent@example.com',
+  role: 'AGENT',
+};
+
+export const INCIDENT: IncidentResponse = {
+  id: 'incident-1',
+  title: 'Consumer stops',
+  description: 'After a rebalance',
+  status: 'OPEN',
+  type: null,
+  component: null,
+  priority: null,
+  source: 'APPLICATION',
+  reporterEmail: null,
+  resolution: null,
+  createdAt: '2026-01-01T10:00:00Z',
+  updatedAt: '2026-01-01T10:00:00Z',
+  resolvedAt: null,
+  version: 3,
 };
 
 export function sessionOf(account: AccountResponse, minutesLeft = 60): LoginResponse {

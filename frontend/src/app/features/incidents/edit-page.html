@@ -1,0 +1,32 @@
+<h1>Edit incident</h1>
+@if (incident.isLoading()) {
+  <p role="status">Loading the incident…</p>
+} @else if (incident.error(); as error) {
+  <app-load-failure [error]="error" (retry)="incident.reload()" />
+} @else if (incident.value(); as loaded) {
+  @if (isEditable(loaded)) {
+    <app-incident-form submitLabel="Save" [initial]="loaded" [cancelLink]="link()" [save]="save">
+      @if (isOutdated()) {
+        <p>
+          Your text is still here.
+          <button matButton="outlined" type="button" (click)="showCurrent()">
+            Show the current version
+          </button>
+        </p>
+      }
+      @if (failure(); as message) {
+        <p class="error" role="alert">{{ message }}</p>
+      }
+    </app-incident-form>
+    @if (current(); as other) {
+      <section aria-labelledby="current-version">
+        <h2 id="current-version">Current version</h2>
+        <p role="status">Saving now replaces this text with yours.</p>
+        <h3 class="text">{{ other.title }}</h3>
+        <p class="text">{{ other.description }}</p>
+      </section>
+    }
+  } @else {
+    <p>This incident can no longer be edited. <a [routerLink]="link()">Open the incident</a></p>
+  }
+}

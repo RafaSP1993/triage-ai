@@ -3,7 +3,7 @@ import { Routes } from '@angular/router';
 import { adminGuard, signedInGuard, visitorGuard } from './core/auth/guards';
 
 export const routes: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: 'account' },
+  { path: '', pathMatch: 'full', redirectTo: 'incidents' },
   {
     path: 'login',
     title: 'Log in · TriageAI',
@@ -15,6 +15,11 @@ export const routes: Routes = [
     title: 'Sign up · TriageAI',
     canActivate: [visitorGuard],
     loadComponent: () => import('./features/auth/sign-up-page').then((m) => m.SignUpPage),
+  },
+  {
+    path: 'incidents',
+    canActivate: [signedInGuard],
+    loadChildren: () => import('./features/incidents/routes').then((m) => m.routes),
   },
   {
     path: 'account',

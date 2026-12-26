@@ -61,7 +61,7 @@ describe('LoginPage', () => {
     await app.settled();
 
     await vi.waitFor(() => {
-      expect(app.url).toBe('/account');
+      expect(app.url).toBe('/incidents');
     });
   });
 
