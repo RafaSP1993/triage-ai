@@ -1,0 +1,59 @@
+<h1>Accounts</h1>
+<p>A new role applies from the next login of that account.</p>
+
+<p role="status">{{ confirmation() }}</p>
+@if (failure(); as message) {
+  <p class="error" role="alert">{{ message }}</p>
+}
+
+@if (accounts.isLoading()) {
+  <p role="status">Loading accounts…</p>
+} @else if (accounts.error(); as error) {
+  <app-load-failure [error]="error" (retry)="accounts.reload()" />
+} @else if (accounts.value(); as page) {
+  @if (page.items.length === 0) {
+    <p>There are no accounts on this page.</p>
+  } @else {
+    <div class="table">
+      <table mat-table aria-label="Accounts" [dataSource]="page.items">
+        <ng-container matColumnDef="email">
+          <th *matHeaderCellDef mat-header-cell scope="col">Email</th>
+          <td *matCellDef="let account" mat-cell class="email">{{ account.email }}</td>
+        </ng-container>
+        <ng-container matColumnDef="createdAt">
+          <th *matHeaderCellDef mat-header-cell scope="col">Member since</th>
+          <td *matCellDef="let account" mat-cell>{{ account.createdAt | date: 'mediumDate' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="role">
+          <th *matHeaderCellDef mat-header-cell scope="col">Role</th>
+          <td *matCellDef="let account" mat-cell>
+            <mat-form-field subscriptSizing="dynamic">
+              <mat-select
+                #select
+                [aria-label]="'Role of ' + account.email"
+                [value]="account.role"
+                [disabled]="savingId() !== null"
+                (selectionChange)="changeRole(account, $event.value, select)"
+              >
+                @for (role of roles; track role) {
+                  <mat-option [value]="role">{{ role }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          </td>
+        </ng-container>
+        <tr *matHeaderRowDef="columns" mat-header-row></tr>
+        <tr *matRowDef="let row; columns: columns" mat-row></tr>
+      </table>
+    </div>
+  }
+}
+
+<mat-paginator
+  aria-label="Pages of accounts"
+  [length]="totalItems()"
+  [pageIndex]="request().page"
+  [pageSize]="request().size"
+  [pageSizeOptions]="[20, 50, 100]"
+  (page)="openPage($event)"
+/>

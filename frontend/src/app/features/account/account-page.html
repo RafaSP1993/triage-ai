@@ -1,0 +1,15 @@
+<h1>My account</h1>
+@if (account.isLoading()) {
+  <p role="status">Loading your account…</p>
+} @else if (account.error(); as error) {
+  <app-load-failure [error]="error" (retry)="account.reload()" />
+} @else if (account.value(); as details) {
+  <dl>
+    <dt>Email</dt>
+    <dd>{{ details.email }}</dd>
+    <dt>Role</dt>
+    <dd>{{ details.role }}</dd>
+    <dt>Member since</dt>
+    <dd>{{ details.createdAt | date: 'longDate' }}</dd>
+  </dl>
+}

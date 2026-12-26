@@ -1,0 +1,74 @@
+<?xml version="1.0"?>
+<!DOCTYPE module PUBLIC
+    "-//Checkstyle//DTD Checkstyle Configuration 1.3//EN"
+    "https://checkstyle.org/dtds/configuration_1_3.dtd">
+<!--
+  Formatting belongs to Spotless. This file covers what a formatter cannot: required Javadoc on
+  services, our own interfaces, configuration records and exceptions, plus a few common mistakes.
+-->
+<module name="Checker">
+  <property name="severity" value="error"/>
+  <property name="fileExtensions" value="java"/>
+
+  <module name="JavadocPackage"/>
+
+  <!--
+    Services, configuration records and exceptions need Javadoc. Controllers, DTOs and entities are
+    documented by OpenAPI or need none.
+  -->
+  <module name="SuppressionSingleFilter">
+    <property name="id" value="contractJavadoc"/>
+    <property name="files" value="^(?!.*(Service|Properties|Exception)\.java$).*\.java$"/>
+  </module>
+  <!-- Every interface we define needs Javadoc, except derived-query repositories. -->
+  <module name="SuppressionSingleFilter">
+    <property name="id" value="interfaceJavadoc"/>
+    <property name="files" value=".*Repository\.java$"/>
+  </module>
+  <!-- An exception documents when it is thrown on the type; its constructor adds nothing. -->
+  <module name="SuppressionSingleFilter">
+    <property name="checks" value="MissingJavadocMethod"/>
+    <property name="files" value=".*Exception\.java$"/>
+  </module>
+
+  <module name="TreeWalker">
+    <module name="MissingJavadocType">
+      <property name="id" value="interfaceJavadoc"/>
+      <property name="scope" value="package"/>
+      <property name="tokens" value="INTERFACE_DEF"/>
+    </module>
+    <module name="MissingJavadocType">
+      <property name="id" value="contractJavadoc"/>
+      <property name="scope" value="package"/>
+    </module>
+    <module name="MissingJavadocMethod">
+      <property name="id" value="contractJavadoc"/>
+      <property name="scope" value="public"/>
+      <property name="allowMissingPropertyJavadoc" value="false"/>
+      <property name="tokens" value="METHOD_DEF"/>
+    </module>
+    <module name="SummaryJavadoc"/>
+    <module name="NonEmptyAtclauseDescription"/>
+    <module name="AtclauseOrder"/>
+    <module name="AvoidStarImport"/>
+    <module name="EqualsHashCode"/>
+    <module name="FallThrough"/>
+    <module name="MissingSwitchDefault"/>
+    <module name="OneTopLevelClass"/>
+    <module name="StringLiteralEquality"/>
+    <module name="IllegalImport">
+      <property name="illegalClasses" value="lombok.Data"/>
+      <property name="illegalPkgs" value="lombok, org.mapstruct"/>
+    </module>
+    <module name="Regexp">
+      <property name="format" value="System\.(out|err)\.|printStackTrace\("/>
+      <property name="illegalPattern" value="true"/>
+      <property name="message" value="Use SLF4J instead."/>
+    </module>
+    <module name="Regexp">
+      <property name="format" value="@(author|version)\b"/>
+      <property name="illegalPattern" value="true"/>
+      <property name="message" value="No author or version tags in Javadoc."/>
+    </module>
+  </module>
+</module>

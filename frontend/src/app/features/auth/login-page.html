@@ -1,0 +1,30 @@
+<h1>Log in</h1>
+@if (notice) {
+  <p role="status">{{ notice }}</p>
+}
+<form [formRoot]="loginForm">
+  <mat-form-field>
+    <mat-label>Email</mat-label>
+    <input matInput type="email" autocomplete="username" [formField]="loginForm.email" />
+    @for (error of loginForm.email().errors(); track error.kind) {
+      <mat-error>{{ error.message }}</mat-error>
+    }
+  </mat-form-field>
+  <mat-form-field>
+    <mat-label>Password</mat-label>
+    <input
+      matInput
+      type="password"
+      autocomplete="current-password"
+      [formField]="loginForm.password"
+    />
+    @for (error of loginForm.password().errors(); track error.kind) {
+      <mat-error>{{ error.message }}</mat-error>
+    }
+  </mat-form-field>
+  @if (failure(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+  <button matButton="filled" type="submit" [disabled]="loginForm().submitting()">Log in</button>
+</form>
+<p>No account yet? <a routerLink="/signup" queryParamsHandling="preserve">Sign up</a></p>
