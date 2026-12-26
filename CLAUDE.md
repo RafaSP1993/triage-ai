@@ -33,7 +33,7 @@ requests, specs, docs, API messages, prompts and UI text. Reply to the owner in 
 
 ## Commands
 
-Valid once the skeleton exists. Update this list in the same pull request that changes a command.
+Update this list in the same pull request that changes a command.
 
 | Purpose | Command |
 | --- | --- |
@@ -43,7 +43,9 @@ Valid once the skeleton exists. Update this list in the same pull request that c
 | Backend: format | `cd backend && ./mvnw spotless:apply` |
 | Frontend: unit tests | `cd frontend && npm test` |
 | Frontend: full check | `cd frontend && npm run lint && npm test && npm run build` |
-| End-to-end tests | `cd frontend && npm run e2e` |
+| Backend: one database test | `cd backend && ./mvnw verify -Dtest=ArchitectureTest -Dit.test=ClassNameIT` |
+| After changing the API | `cd backend && ./mvnw verify -Dtest=ArchitectureTest -Dit.test=OpenApiDocumentIT -Dopenapi.update=true` |
+| End-to-end tests | `cd frontend && npm run e2e`, with the application running and `ADMIN_EMAIL` and `ADMIN_PASSWORD` set |
 
 ## Git
 
