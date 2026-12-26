@@ -25,7 +25,7 @@ Before T1, `main` holds the approved documents and the GitHub repository is publ
 - [x] T11: First ADMIN at startup, with the missing, partial, invalid and already used cases. (AC-001-06, AC-001-07)
 - [x] T12: Paginated list of accounts for ADMIN. (AC-000-03, AC-000-05)
 - [x] T13: Role change, with the lock that always keeps one ADMIN. (AC-001-08, AC-001-09)
-- [ ] T14: OpenAPI document exported to `frontend/openapi.json`, with the test that detects differences. (AC-000-06)
+- [x] T14: OpenAPI document exported to `frontend/openapi.json`, with the test that detects differences. (AC-000-06)
 
 ## Frontend
 

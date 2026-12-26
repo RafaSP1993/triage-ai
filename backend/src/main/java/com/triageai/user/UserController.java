@@ -2,6 +2,8 @@ package com.triageai.user;
 
 import com.triageai.shared.paging.PageLimits;
 import com.triageai.shared.paging.PageResponse;
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -20,6 +22,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+@Tag(name = "Users")
 @RestController
 @RequestMapping("/api/v1/users")
 class UserController {
@@ -30,6 +33,7 @@ class UserController {
     this.userService = userService;
   }
 
+  @SecurityRequirements // Public: no token needed.
   @PostMapping
   @ResponseStatus(HttpStatus.CREATED)
   AccountResponse signUp(@Valid @RequestBody CreateUserRequest request) {
