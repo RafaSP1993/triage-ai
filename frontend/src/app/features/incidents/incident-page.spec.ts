@@ -96,6 +96,22 @@ describe('IncidentPage', () => {
     expect(app.text()).not.toContain('Edit');
   });
 
+  it('AC-003-01: links an imported incident to the original, and only that one', async () => {
+    const jiraUrl = 'https://issues.apache.org/jira/browse/KAFKA-1';
+    await open(AGENT, { ...RESOLVED, source: 'KAFKA_JIRA', jiraKey: 'KAFKA-1', jiraUrl });
+
+    const link = document.querySelector<HTMLAnchorElement>('dl a');
+    expect(link?.href).toBe(jiraUrl);
+    expect(link?.textContent).toContain('KAFKA-1 in Jira');
+    expect(link?.rel).toContain('noopener');
+  });
+
+  it('shows no link to Jira on an incident of the application', async () => {
+    await open(AGENT, RESOLVED);
+
+    expect(document.querySelector('dl a')).toBeNull();
+  });
+
   it('starts the work', async () => {
     await open(AGENT, INCIDENT);
 

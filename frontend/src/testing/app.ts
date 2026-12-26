@@ -39,6 +39,8 @@ export const INCIDENT: IncidentResponse = {
   createdAt: '2026-01-01T10:00:00Z',
   updatedAt: '2026-01-01T10:00:00Z',
   resolvedAt: null,
+  jiraKey: null,
+  jiraUrl: null,
   version: 3,
 };
 
