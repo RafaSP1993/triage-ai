@@ -85,11 +85,14 @@ threshold belongs to one embedding model and is measured again if that model cha
 | Package by feature, layers inside | Related code stays together and boundaries can be tested | Global `controller`, `service`, `repository` packages |
 | Ports only around AI | Three real providers and a fake justify the interface | Full hexagonal architecture |
 | In-process event after commit | A slow or failed model never blocks an incident | Synchronous call; message broker |
+| Own table for vectors, not Spring AI's vector store | One query checks the status of the incident and the model of its vector, and the database keeps the link correct | Spring AI's store, which keeps a second copy of the text with no link to the incident |
 | PostgreSQL for vectors | One database, one backup, joins and filters | Separate vector database |
 | Exact vector search | On 5,000 synthetic vectors: 14 ms and no missed results. Review above 20,000 rows or 100 ms at p95 | HNSW: 1 ms, but it missed 2% of the top five at 5,000 rows and 10% at 20,000 |
 | Embeddings always local, chat provider configurable | One set of vectors and one threshold; the app works without any key; Claude has no embeddings API | Embeddings from each provider, which cannot be mixed and need recalculating |
 | Fixing commit message as the solution of imported incidents | Jira has no solution field and its comments are mostly coordination | Jira comments |
 | Imported incidents are read-only | A new import would overwrite edits, and suggestions cite them | Editable by agents |
+| Ollama starts only with the import, until classification needs it | Its image downloads 3.5 GB, and the rest of the application works without it | With every `docker compose up` |
+| Kafka's Git history read with JGit | Needs no Git program in the image or in the tests | Git command; GitHub API, limited to 60 requests an hour |
 | Import as a Java command in the backend | Reuses the domain, validation and tests | Separate Python script |
 
 Write an ADR in `docs/adr/` when a decision is costly to reverse and had a real alternative.
