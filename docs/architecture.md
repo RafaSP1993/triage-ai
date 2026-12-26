@@ -1,0 +1,103 @@
+# Architecture
+
+Status: Approved by the owner on 2026-12-25.
+
+TriageAI runs on the reader's own computer with Docker Compose. There is no public deployment.
+
+It is a modular monolith: one Angular application, one Spring Boot application and one
+PostgreSQL database that also stores the vectors.
+
+```mermaid
+flowchart LR
+  UI[Angular SPA] -->|REST and JWT| API[Spring Boot API]
+  API -->|JPA and vector search| DB[(PostgreSQL and pgvector)]
+  API -->|embeddings, and chat by default| O[Ollama]
+  API -.->|chat, optional, with your own key| C[Claude or OpenAI]
+  J[Apache Kafka Jira] -->|incidents, repeatable import| API
+  G[Apache Kafka Git history] -->|solutions, repeatable import| API
+```
+
+## Repository
+
+```text
+triage-ai/
+  CLAUDE.md
+  .claude/            rules and shared settings
+  backend/            Spring Boot, one Maven module
+  frontend/           Angular
+  docs/               architecture, tech stack, specs, ADRs
+  compose.yaml
+  .env.example        names only, never real values
+```
+
+## Backend packages
+
+Base package: `com.triageai`.
+
+| Package | Responsibility | May use |
+| --- | --- | --- |
+| `user` | Registration, login, roles | `shared` |
+| `incident` | Incident lifecycle, filters, import of public incidents | `user`, `shared` |
+| `triage` | Classification, similar incidents, suggestions | `incident`, `shared` |
+| `triage.ai` | Spring AI adapters and prompts, the only place that knows Spring AI | Ports in `triage` |
+| `dashboard` | Read-only metrics | `incident`, `triage`, `shared` |
+| `shared` | Security setup, error format, common configuration | Nothing |
+
+ArchUnit checks these dependencies and the layers. `incident` never calls `triage`; it publishes an
+in-process event, so incidents work when the AI does not.
+
+## Choosing the model
+
+- Chat, used to classify and suggest: Ollama by default, with no key and no cost. Anyone who has a key
+  can switch to Claude or OpenAI.
+- Embeddings: always the local Ollama model, whichever chat provider is active. Switching the chat
+  provider therefore never requires re-embedding.
+- Keys are read from environment variables. They are never stored in the database, returned by the API
+  or shown in the interface.
+- If the selected provider has no key, the application stops at startup with a clear message.
+- There is no automatic fallback to another provider: incident text only goes where the owner chose.
+- Every result stores the provider and model that produced it.
+
+## Main flows
+
+### Create and classify
+
+1. `POST /api/v1/incidents` saves the incident with classification `PENDING` and returns `201`.
+2. After the commit, an in-process listener classifies it on another thread and stores its embedding.
+3. The result becomes `COMPLETED` or `FAILED`. A failed one can be retried by hand.
+4. If the process stops in between, the row stays `PENDING`. On startup, pending rows are retried.
+5. When an agent corrects the classification, the original prediction is kept, to measure accuracy.
+
+### Similar incidents and suggestion
+
+1. Search resolved incidents by cosine distance, only among vectors from the active model.
+2. Drop results below the similarity threshold.
+3. If too few remain, answer "not enough evidence" without calling the model.
+4. Otherwise ask the model for a solution based only on those incidents.
+5. Check that every citation belongs to the retrieved set, then return it.
+
+The threshold and the minimum number of incidents come from the evaluation, not from intuition. The
+threshold belongs to one embedding model and is measured again if that model changes.
+
+## Decisions
+
+| Decision | Why | Rejected |
+| --- | --- | --- |
+| Modular monolith | One developer and one deployment; clear boundaries are enough | Microservices |
+| Package by feature, layers inside | Related code stays together and boundaries can be tested | Global `controller`, `service`, `repository` packages |
+| Ports only around AI | Three real providers and a fake justify the interface | Full hexagonal architecture |
+| In-process event after commit | A slow or failed model never blocks an incident | Synchronous call; message broker |
+| PostgreSQL for vectors | One database, one backup, joins and filters | Separate vector database |
+| Exact vector search | On 5,000 synthetic vectors: 14 ms and no missed results. Review above 20,000 rows or 100 ms at p95 | HNSW: 1 ms, but it missed 2% of the top five at 5,000 rows and 10% at 20,000 |
+| Embeddings always local, chat provider configurable | One set of vectors and one threshold; the app works without any key; Claude has no embeddings API | Embeddings from each provider, which cannot be mixed and need recalculating |
+| Fixing commit message as the solution of imported incidents | Jira has no solution field and its comments are mostly coordination | Jira comments |
+| Imported incidents are read-only | A new import would overwrite edits, and suggestions cite them | Editable by agents |
+| Import as a Java command in the backend | Reuses the domain, validation and tests | Separate Python script |
+
+Write an ADR in `docs/adr/` when a decision is costly to reverse and had a real alternative.
+
+## To verify in the plan
+
+- Loading the Ollama, Anthropic and OpenAI modules together and starting without unused keys.
+- Structured output with each provider, using the models chosen.
+- Which Ollama chat model classifies well enough on the owner's computer.
