@@ -1,9 +1,11 @@
 # 002: Plan
 
-Status: Draft
+Status: Approved
 Spec: [spec.md](spec.md)
 
 ## Decisions for the owner
+
+The owner approved these recommendations on 26 December 2026.
 
 | # | Question | Recommendation | Why | Alternative |
 | --- | --- | --- | --- | --- |
@@ -14,10 +16,10 @@ Spec: [spec.md](spec.md)
 
 ### Changes to the spec
 
-If approved, `spec.md` changes before any code:
+`spec.md` already includes them:
 
-- Decisions 1 to 4, each as a line under Behaviour. Decision 3 also adds a criterion, AC-002-13: given a resolution, when an AGENT corrects its text, then the status and the date stay.
-- Limits the spec does not give: the resolution has at most 32,767 characters, like the description, and the text filter at most 200. Beyond them, `400` with the field.
+- Decisions 1 to 4, each as a line under Behaviour. Decision 3 also adds the criterion AC-002-13, and decision 4 adds AC-002-14.
+- Limits the spec did not give: the resolution has at most 32,767 characters, like the description, and the text filter at most 200. Beyond them, `400` with the field.
 - Reopening keeps the resolution text. It is shown as the previous resolution and fills the form when the incident is resolved again.
 
 ## Approach
@@ -135,7 +137,8 @@ There is one index, on `reporter_id` and `created_at`, for a USER's own list. Th
 | AC-002-10 | Unit, integration | Back to `IN_PROGRESS`, no date, and the text is kept |
 | AC-002-11 | Integration, frontend unit | An old version gets `409` and the first change stays; the form keeps what was typed |
 | AC-002-12 | Integration | The three changes, as AGENT and as ADMIN, on an imported row inserted by the test |
-| AC-002-13, if approved | Unit, integration | The text changes; status and date do not |
+| AC-002-13 | Unit, integration | The text changes; status and date do not |
+| AC-002-14 | Integration | AGENT and ADMIN get the email; the reporter gets `null`; the list never has it |
 | AC-000-02, AC-000-03 | Web slice | Each endpoint with no token, wrong role and right role |
 | AC-000-04 | Web slice | Every new code uses the shared format |
 | AC-000-05 | Web slice | Default size 20; 101 is rejected |
