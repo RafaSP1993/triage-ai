@@ -1,5 +1,6 @@
 package com.triageai.shared.error;
 
+import io.swagger.v3.oas.annotations.Hidden;
 import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.boot.webmvc.error.ErrorController;
@@ -13,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
  * Answers failures that happen before a controller is reached, such as a URL rejected by the
  * firewall. Without it they would use Spring Boot's own error format.
  */
+@Hidden
 @RestController
 class FallbackErrorController implements ErrorController {
 

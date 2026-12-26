@@ -10,7 +10,7 @@ record CreateUserRequest(
     @NotBlank(message = "is required")
         @Email(message = "must be a valid email address")
         @Size(max = 254, message = "must have at most 254 characters")
-        @Pattern(regexp = "\\P{Cntrl}*", message = "must not contain control characters")
+        @Pattern(regexp = "[^\\x00-\\x1F\\x7F]*", message = "must not contain control characters")
         String email,
     @NotNull(message = "is required")
         @Size(min = 12, max = 64, message = "must have between 12 and 64 characters")

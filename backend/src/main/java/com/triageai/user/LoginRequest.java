@@ -6,7 +6,7 @@ import jakarta.validation.constraints.Pattern;
 
 record LoginRequest(
     @NotBlank(message = "is required")
-        @Pattern(regexp = "\\P{Cntrl}*", message = "must not contain control characters")
+        @Pattern(regexp = "[^\\x00-\\x1F\\x7F]*", message = "must not contain control characters")
         String email,
     @NotEmpty(message = "is required") String password) {
 
