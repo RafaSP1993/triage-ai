@@ -178,7 +178,7 @@ It works like the import: a second service with the same image and the Spring pr
 
 Result with `granite4.2:3b` on 27 December 2026: type 74.0%, component 53.5% and priority 49.0%, against 62.0%, 30.0% and 55.5% of the most common value. Type and component are lower than in the [first measurement](#choosing-the-model), which used half as many incidents. We sent 24 of those again through the application and it gave the same type and component to all of them, so the difference comes from the incidents and not from the code.
 
-Result with `mistral-small-2603` and the same 200 incidents, the same day: type 70.5%, component 76.0% and priority 44.0%, with no invalid answer and 1.1 seconds for each incident. It is much better than the local model at the component. The differences in type and priority can be chance, and it does not beat always answering `MAJOR` either, so a larger model does not solve the priority.
+Result with `mistral-small-2603` and the same 200 incidents, the same day: type 70.5%, component 76.0% and priority 44.0%, with no invalid answer and 1.1 seconds for each incident. It is much better than the local model at the component. The differences in type and priority can be chance, and it does not beat always answering `MAJOR` either, so this hosted model does not solve the priority.
 
 Jira is not a perfect reference. An incident can fit several components and only the first one counts, and many people leave the priority as Jira proposes it.
 

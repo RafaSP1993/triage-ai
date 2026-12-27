@@ -114,9 +114,8 @@ are then sent to it, and it charges you: between 0.25 and 0.70 USD for every 1,0
 default models, estimated in December 2026. With Ollama, nothing leaves your computer.
 
 Mistral is [measured](#how-good-it-is) with its real service. Claude, OpenAI and DeepSeek are only
-tested against a local server that imitates them. DeepSeek is
-the only one that cannot be forced to choose from the list of allowed values, so more of its answers may
-be rejected.
+tested against a local server that imitates them. DeepSeek is the only one that cannot be forced to
+choose from the list of allowed values, so more of its answers may be rejected.
 
 The new incidents then need no Ollama: `docker compose up frontend` starts the application without it.
 
