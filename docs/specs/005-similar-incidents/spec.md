@@ -10,9 +10,13 @@ Many problems have been solved before under other words. An agent opens an incid
 
 - The incident page shows up to five resolved incidents, most similar first.
 - Each result shows title, source, component, how similar it is, its resolution text and a link: to the incident, or also to Jira if imported.
+- The search works from any incident, also from a resolved or an imported one.
 - Results come from imported incidents and from incidents resolved in the application.
+- A long resolution shows its start, with a button to read all of it.
 - Cases below the similarity threshold are not shown. If none remain, the page says that no similar case was found.
-- The text of a new or edited incident is prepared in the background. Until then the page says that the search is not ready.
+- The text of a new or edited incident is prepared in the background. Until then the page says that the search is not ready, and the incident does not appear in the results of others.
+- Not ready has two forms: being prepared, and not prepared because something failed. Only the second one offers a retry.
+- Incidents created before this feature are prepared the first time it starts.
 - Search always uses the local embedding model, whichever chat provider is active.
 
 ## Permissions
@@ -41,7 +45,7 @@ A USER has no access because the results would show other people's incidents.
 | --- | --- |
 | The local model is down | The rest of the page works; an AGENT can retry the preparation |
 | Nothing imported and nothing resolved | Empty list with a hint to run the import |
-| The embedding model is changed | The repeatable command prepares every incident again, and the threshold is measured again |
+| The embedding model is changed | The import command prepares every incident again, also those of the application, and the threshold is measured again |
 
 ## Out of scope
 

@@ -75,6 +75,15 @@ in-process event, so incidents work when the AI does not.
 3. `triage` prepares the incidents whose vector is missing or old, in small groups, outside any
    transaction. After a failure, the next run continues from there.
 
+### Prepare for similarity search
+
+1. When an incident is created or its text changes, the vector of the old text is deleted in the same
+   transaction.
+2. After the commit, a worker thread of its own asks the local model for the new vector, outside any
+   transaction, and saves it only if the text is still the same.
+3. If the model fails, the incident has no vector, and an agent can retry by hand.
+4. On startup, the incidents of the application without a vector of the active model are prepared.
+
 ### Similar incidents and suggestion
 
 1. Search resolved incidents by cosine distance, only among vectors from the active model.
@@ -102,6 +111,7 @@ threshold belongs to one embedding model and is measured again if that model cha
 | Imported incidents are read-only | A new import would overwrite edits, and suggestions cite them | Editable by agents |
 | Ollama starts with `docker compose up`, and nothing waits for it | Classification works without another command, and the rest of the application opens at once | A separate Compose profile: a smaller first download, but every classification fails until the reader finds it |
 | Pending rows in the database are the queue of the classification | Nothing is lost if the application stops, and no other service is needed. A `request` number tells a late answer from the current one | Message broker; a queue only in memory |
+| Missing vectors are the queue of the preparation | An incident without a vector says by itself what is left to do, so there is no state that could contradict it. What is being prepared now is only in memory, because there is one process | A table with the state of each preparation |
 | Chat models with a fixed schema classify | They were better than the decision models of Spring AI in our [measurement](specs/004-classification/plan.md#choosing-the-model), and work with every provider | Decision models, with none for Claude |
 | Kafka's Git history read with JGit | Needs no Git program in the image or in the tests | Git command; GitHub API, limited to 60 requests an hour |
 | Import as a Java command in the backend | Reuses the domain, validation and tests | Separate Python script |
