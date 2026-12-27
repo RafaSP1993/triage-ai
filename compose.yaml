@@ -14,6 +14,11 @@ x-chat: &chat
   MISTRAL_API_KEY: ${MISTRAL_API_KEY:-}
   MISTRAL_CHAT_MODEL: ${MISTRAL_CHAT_MODEL:-mistral-small-2603}
 
+# The search of similar incidents, the same for the application and for its evaluation.
+x-search: &search
+  EMBEDDING_MODEL: ${EMBEDDING_MODEL:-qwen3-embedding:0.6b}
+  SIMILARITY_THRESHOLD: ${SIMILARITY_THRESHOLD:-0.65}
+
 services:
   db:
     image: pgvector/pgvector:1.0.0-pg18
@@ -34,7 +39,7 @@ services:
     build: backend
     image: triage-ai-backend
     environment:
-      <<: *chat
+      <<: [*chat, *search]
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/triage
       SPRING_DATASOURCE_USERNAME: triage
       SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-triage-local-only}
@@ -96,6 +101,24 @@ services:
       SPRING_DATASOURCE_USERNAME: triage
       SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-triage-local-only}
       EVALUATION_LIMIT: ${EVALUATION_LIMIT:-200}
+    depends_on:
+      db:
+        condition: service_healthy
+      ollama:
+        condition: service_healthy
+
+  # "docker compose run --rm evaluate-search" measures the search of similar incidents and ends.
+  evaluate-search:
+    profiles: [evaluate-search]
+    build: backend
+    image: triage-ai-backend
+    environment:
+      <<: *search
+      OLLAMA_URL: http://ollama:11434
+      SPRING_PROFILES_ACTIVE: evaluate-search
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/triage
+      SPRING_DATASOURCE_USERNAME: triage
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-triage-local-only}
     depends_on:
       db:
         condition: service_healthy

@@ -45,6 +45,10 @@
     }
   </section>
 
+  @if (auth.handlesIncidents()) {
+    <app-similar-incidents [incidentId]="details.id" />
+  }
+
   @if (details.resolution) {
     <section aria-labelledby="resolution">
       <h2 id="resolution">

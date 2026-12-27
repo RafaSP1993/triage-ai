@@ -2,7 +2,16 @@ import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 
 import { AccountResponse, IncidentResponse } from '../../api/models';
-import { AGENT, ANA, FAILED, INCIDENT, problem, signIn, TestApp } from '../../../testing/app';
+import {
+  AGENT,
+  ANA,
+  FAILED,
+  INCIDENT,
+  NOTHING_SIMILAR,
+  problem,
+  signIn,
+  TestApp,
+} from '../../../testing/app';
 
 const URL = '/api/v1/incidents/incident-1';
 const RESOLUTION = 'How was it solved?';
@@ -29,11 +38,15 @@ describe('IncidentPage', () => {
     app = await TestApp.open('/incidents/incident-1');
     server().expectOne(URL).flush(incident);
     await app.settled();
+    if (account.role === 'AGENT') {
+      server().expectOne(`${URL}/similar`).flush(NOTHING_SIMILAR);
+    }
     if (incident.source === 'APPLICATION') {
       server().expectOne(`${URL}/classification`).flush(FAILED);
       await app.settled();
     } else {
       server().expectNone(`${URL}/classification`);
+      await app.settled();
     }
   }
 

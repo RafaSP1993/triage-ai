@@ -11,10 +11,19 @@ import { classificationOf, SOURCES, STATUSES } from './catalogue';
 import { IncidentClassification } from './incident-classification';
 import { canEdit } from './incident-rules';
 import { IncidentWork } from './incident-work';
+import { SimilarIncidents } from './similar-incidents';
 
 @Component({
   selector: 'app-incident-page',
-  imports: [DatePipe, IncidentClassification, IncidentWork, LoadFailure, MatButton, RouterLink],
+  imports: [
+    DatePipe,
+    IncidentClassification,
+    IncidentWork,
+    LoadFailure,
+    MatButton,
+    RouterLink,
+    SimilarIncidents,
+  ],
   templateUrl: './incident-page.html',
   styleUrl: './incident-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

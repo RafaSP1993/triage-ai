@@ -22,7 +22,7 @@ async function createAgent(page: Page, request: APIRequestContext): Promise<stri
   return email;
 }
 
-test('AC-002-01, AC-002-05, AC-002-08, AC-004-06, AC-000-07: from the report to the resolution', async ({
+test('AC-002-01, AC-002-05, AC-002-08, AC-004-06, AC-005-06, AC-000-07: from the report to the resolution', async ({
   page,
   browser,
   request,
@@ -86,6 +86,12 @@ test('AC-002-01, AC-002-05, AC-002-08, AC-004-06, AC-000-07: from the report to 
   }
   await agentPage.getByRole('button', { name: 'Save classification' }).click();
   await expect(agentPage.getByText('The classification is saved.')).toBeVisible();
+
+  // Nor does the search of similar ones, and the rest of the page works.
+  await expect(agentPage.getByText('The search is not ready')).toBeVisible();
+  await expect(agentPage.getByRole('button', { name: 'Prepare again' })).toBeVisible({
+    timeout: 60_000,
+  });
 
   await agentPage.getByRole('button', { name: 'Resolve' }).click();
   await expect(agentPage.getByLabel('How was it solved?')).toBeFocused();

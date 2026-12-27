@@ -13,6 +13,7 @@ import {
   IncidentResponse,
   LoginResponse,
   Problem,
+  SimilarIncidentsResponse,
 } from '../app/api/models';
 import { App } from '../app/app';
 import { appConfig } from '../app/app.config';
@@ -57,6 +58,12 @@ export const FAILED: ClassificationResponse = {
   priority: null,
   proposal: null,
   version: 1,
+};
+
+export const NOTHING_SIMILAR: SimilarIncidentsResponse = {
+  status: 'READY',
+  nothingToCompare: false,
+  incidents: [],
 };
 
 export function sessionOf(account: AccountResponse, minutesLeft = 60): LoginResponse {
