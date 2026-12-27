@@ -82,4 +82,4 @@ When a Jira incident has several components, the first one listed decides.
 - AC-000-09: Given a selected chat provider with no key, when the application starts, then it stops with a message that names the missing variable and no secret.
 - AC-000-10: Given a view that loads data, when it is loading, empty or failed, then it says so, and it can be used with the keyboard alone.
 
-Provider, model and keys are set in environment variables and need a restart. There is no settings screen in v1.
+The chat provider is the local Ollama, or Claude, OpenAI, DeepSeek or Mistral with the key of the owner. Provider, model and keys are set in environment variables and need a restart. There is no settings screen in v1.

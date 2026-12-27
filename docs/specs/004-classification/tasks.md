@@ -33,6 +33,11 @@ Each task leaves the build green and includes its tests. Each one is at least on
 - [x] T12: Ollama in `docker compose up` without the backend waiting for it, and CI without Ollama. The end-to-end journey corrects a failed classification by hand. (AC-000-01, AC-000-08, AC-004-06)
 - [x] T13: `evaluate` command: fixed sample, accuracy per field and baseline. (AC-004-11)
 
+## More providers
+
+- [x] T16: DeepSeek and Mistral with the key of the owner: variables, check at startup, time limit, schema and kinds of failure. (AC-000-09, AC-004-03, AC-004-04)
+- [ ] T17: Evaluation of `claude-haiku-5-5` with the same 200 incidents, run with the key of the owner. Result in the README. (AC-004-11)
+
 ## Closing
 
 - [x] T14: Real run with the local model: the evaluation, and one incident from its creation to its correction. Results in the pull request.

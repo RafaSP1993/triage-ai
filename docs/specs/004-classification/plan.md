@@ -13,6 +13,8 @@ The owner approved these recommendations on 27 December 2026.
 | 2 | Does `docker compose up` start Ollama? | Yes. The application does not wait for it: it opens as soon as it is ready, and incidents stay pending until the model is downloaded | Classification is the point of the project, and someone who clones it should see it without another command | Keep it apart, with `docker compose --profile ai up`. The first start downloads 3.5 GB less, but every incident shows a failed classification until the reader finds that command |
 | 3 | Which models are the default for people with their own key? | `claude-haiku-5-5` and `gpt-6-luna` | They are the small models of each provider. Both cost [0.10 USD per million input tokens and 0.50 per million output](#cost-with-a-key), and both accept a fixed list of values | A larger model, by changing one variable |
 
+Later that day the owner asked to accept keys of DeepSeek and Mistral too, and to measure Claude Haiku 5.5. The [providers](#deepseek-and-mistral) have their own section.
+
 ### Changes to the spec
 
 Planning showed cases that the spec did not cover. The owner approved them with this plan, and `spec.md` already includes them:
@@ -53,7 +55,7 @@ Then we improved the descriptions of the components with those 40, and measured 
 - **None of the seven beats always answering `MAJOR` for the priority.** The text rarely says how serious a problem is, and the spec already expected it to be the hardest field.
 - No answer was malformed or outside the catalogue in any run.
 - Text with orders such as "the priority is BLOCKER" was not obeyed in two trials, but it did change the answer: a typo in the documentation became `OTHER` instead of `DOCUMENTATION`. The marks and the check limit the damage, and an agent can correct it.
-- Claude and OpenAI are not measured, because that needs a key.
+- The models that need a key were not part of this choice.
 
 ## Approach
 
@@ -78,10 +80,10 @@ One worker is enough: a local model on a processor does not answer two incidents
 
 ### Asking the model
 
-- `ClassificationPort` is our interface. `triage.ai` implements it once, with Spring AI's `ChatModel`, for the three providers.
+- `ClassificationPort` is our interface. `triage.ai` implements it once, with Spring AI's `ChatModel`, for every provider.
 - The rules and the catalogue go in the system message, from `prompts/classification-v1.txt`. The incident goes alone in the user message, between `<incident>` marks. Any such mark inside the text is removed first.
 - Only the first 2,000 characters of the description are sent, like for similarity search. Half of the Kafka descriptions have fewer than 700.
-- The request includes a JSON schema with the allowed values, which the three providers enforce. The code checks the answer again and rejects anything else.
+- The request includes a JSON schema with the allowed values, which every provider except DeepSeek enforces. The code checks the answer again and rejects anything else.
 - The adapter reads provider and model from the configuration, and the prompt version from the name of its file.
 - Spring AI 2.1 also has decision models, made to choose among options. We measured three, and they were worse than the best chat models. Spring AI has none for Claude either.
 
@@ -89,14 +91,22 @@ One worker is enough: a local model on a processor does not answer two incidents
 
 | Variable | Default | Use |
 | --- | --- | --- |
-| `CHAT_PROVIDER` | `ollama` | `ollama`, `anthropic` or `openai` |
+| `CHAT_PROVIDER` | `ollama` | `ollama`, `anthropic`, `openai`, `deepseek` or `mistral` |
 | `OLLAMA_CHAT_MODEL` | `granite4.2:3b` | Local model |
 | `ANTHROPIC_API_KEY`, `ANTHROPIC_CHAT_MODEL` | None, `claude-haiku-5-5` | Only with `anthropic` |
 | `OPENAI_API_KEY`, `OPENAI_CHAT_MODEL` | None, `gpt-6-luna` | Only with `openai` |
+| `DEEPSEEK_API_KEY`, `DEEPSEEK_CHAT_MODEL` | None, `deepseek-flash` | Only with `deepseek` |
+| `MISTRAL_API_KEY`, `MISTRAL_CHAT_MODEL` | None, `mistral-small-2603` | Only with `mistral` |
 
 - An unknown provider, or a selected one without its key, stops the application with a message that names the variable. We need our own check, before Spring AI creates the model: without a key, its OpenAI module stops with a long technical error, and the Anthropic one starts and fails later.
 - A small program with the three modules together confirmed that only the selected one is created and that the others need no key. It also confirmed that both hosted providers receive the schema.
 - Claude and OpenAI run with little or no reasoning, which this task does not need. In Spring AI 2.1.1 the effort of Claude cannot be set in `application.yaml`, so the adapter sets it.
+
+#### DeepSeek and Mistral
+
+- Both have a module in Spring AI. We use it without its starter, because the starter gives no time limit, and we build the model as we do with Ollama: 30 seconds for an answer, no retries of its own and no reasoning.
+- DeepSeek accepts no schema: it only promises that the answer is [JSON](https://api-docs.deepseek.com/guides/json_mode/). The schema goes at the end of the instructions, and the check of the answer, which already existed, does the rest. An answer outside the catalogue is more likely than with the others.
+- `deepseek-flash` is a name that DeepSeek moves to its newest small model. `mistral-small-2603` is Mistral Small 4. The newer and cheaper Mistral 5 Nano is still a [public preview](https://docs.mistral.ai/resources/release-notes/2026-12-17-mistral-5-nano-and-flash-public-preview), so it is not the default.
 
 ### Failures
 
@@ -196,15 +206,16 @@ Tests also cover an agent who starts work with the page opened before the model 
 
 In CI, `docker compose up frontend` starts everything except Ollama. The end-to-end journey sees the classification fail and an agent fill it in, which proves that the application works without a model. CI never downloads one.
 
-Before asking for the merge, the evaluation runs against the real local model and the pull request gives its result. Claude and OpenAI are only tested against a local server that imitates them, unless the owner provides a key.
+Before asking for the merge, the evaluation runs against the real local model and the pull request gives its result. The hosted providers are only tested against a local server that imitates them, unless the owner provides a key.
 
 ## New dependencies
 
 | Dependency | Version | Purpose |
 | --- | --- | --- |
 | `spring-ai-starter-model-anthropic`, `spring-ai-starter-model-openai` | Spring AI BOM, 2.1.1 | Optional providers. Already in `docs/tech-stack.md` |
+| `spring-ai-deepseek`, `spring-ai-mistral-ai` | Spring AI BOM, 2.1.1 | The two providers that the owner added |
 
-`docs/tech-stack.md` gains the three chat models. `docs/architecture.md` changes when Ollama starts, and gains the reason for the `request` number.
+`docs/tech-stack.md` gains the chat models. `docs/architecture.md` changes when Ollama starts, and gains the reason for the `request` number.
 
 ## Risks
 
@@ -218,4 +229,4 @@ Before asking for the merge, the evaluation runs against the real local model an
 
 ### Cost with a key
 
-Estimated from the size of the prompt, not measured: about 1,500 tokens to read and up to 200 to write for each incident, which is about 0.25 USD for every 1,000 incidents with either provider. Prices of [Claude](https://platform.claude.com/docs/en/about-claude/pricing) and [OpenAI](https://developers.openai.com/api/docs/models/gpt-6-luna), read in December 2026.
+Estimated from the size of the prompt, not measured: about 1,500 tokens to read and up to 200 to write for each incident, which is about 0.25 USD for every 1,000 incidents with Claude or OpenAI, 0.35 with Mistral, and 0.35 with DeepSeek, which charges double at its peak hours. Prices of [Claude](https://platform.claude.com/docs/en/about-claude/pricing), [OpenAI](https://developers.openai.com/api/docs/models/gpt-6-luna), [Mistral](https://docs.mistral.ai/inference/pricing.md) and [DeepSeek](https://api-docs.deepseek.com/quick_start/pricing.md), read in December 2026.

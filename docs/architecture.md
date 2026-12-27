@@ -12,7 +12,7 @@ flowchart LR
   UI[Angular SPA] -->|REST and JWT| API[Spring Boot API]
   API -->|JPA and vector search| DB[(PostgreSQL and pgvector)]
   API -->|embeddings, and chat by default| O[Ollama]
-  API -.->|chat, optional, with your own key| C[Claude or OpenAI]
+  API -.->|chat, optional, with your own key| C[Claude, OpenAI, DeepSeek or Mistral]
   J[Apache Kafka Jira] -->|incidents, repeatable import| API
   G[Apache Kafka Git history] -->|solutions, repeatable import| API
 ```
@@ -47,7 +47,7 @@ in-process event, so incidents work when the AI does not.
 ## Choosing the model
 
 - Chat, used to classify and suggest: Ollama by default, with no key and no cost. Anyone who has a key
-  can switch to Claude or OpenAI.
+  can switch to Claude, OpenAI, DeepSeek or Mistral.
 - Embeddings: always the local Ollama model, whichever chat provider is active. Switching the chat
   provider therefore never requires re-embedding.
 - Keys are read from environment variables. They are never stored in the database, returned by the API
@@ -92,7 +92,7 @@ threshold belongs to one embedding model and is measured again if that model cha
 | --- | --- | --- |
 | Modular monolith | One developer and one deployment; clear boundaries are enough | Microservices |
 | Package by feature, layers inside | Related code stays together and boundaries can be tested | Global `controller`, `service`, `repository` packages |
-| Ports only around AI | Three real providers and a fake justify the interface | Full hexagonal architecture |
+| Ports only around AI | Five real providers and a fake justify the interface | Full hexagonal architecture |
 | In-process event after commit | A slow or failed model never blocks an incident | Synchronous call; message broker |
 | Own table for vectors, not Spring AI's vector store | One query checks the status of the incident and the model of its vector, and the database keeps the link correct | Spring AI's store, which keeps a second copy of the text with no link to the incident |
 | PostgreSQL for vectors | One database, one backup, joins and filters | Separate vector database |
@@ -102,7 +102,7 @@ threshold belongs to one embedding model and is measured again if that model cha
 | Imported incidents are read-only | A new import would overwrite edits, and suggestions cite them | Editable by agents |
 | Ollama starts with `docker compose up`, and nothing waits for it | Classification works without another command, and the rest of the application opens at once | A separate Compose profile: a smaller first download, but every classification fails until the reader finds it |
 | Pending rows in the database are the queue of the classification | Nothing is lost if the application stops, and no other service is needed. A `request` number tells a late answer from the current one | Message broker; a queue only in memory |
-| Chat models with a fixed schema classify | They were better than the decision models of Spring AI in our [measurement](specs/004-classification/plan.md#choosing-the-model), and work with the three providers | Decision models, with none for Claude |
+| Chat models with a fixed schema classify | They were better than the decision models of Spring AI in our [measurement](specs/004-classification/plan.md#choosing-the-model), and work with every provider | Decision models, with none for Claude |
 | Kafka's Git history read with JGit | Needs no Git program in the image or in the tests | Git command; GitHub API, limited to 60 requests an hour |
 | Import as a Java command in the backend | Reuses the domain, validation and tests | Separate Python script |
 
