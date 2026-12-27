@@ -26,7 +26,7 @@ import org.springframework.transaction.event.TransactionalEventListener;
  * at the next start.
  */
 @Component
-@Profile("!" + KafkaImportCommand.PROFILE)
+@Profile("!" + KafkaImportCommand.PROFILE + " & !" + EvaluationCommand.PROFILE)
 class ClassificationWorker {
 
   private static final Logger log = LoggerFactory.getLogger(ClassificationWorker.class);

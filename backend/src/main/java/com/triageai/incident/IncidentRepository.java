@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Modifying;
@@ -22,6 +23,15 @@ interface IncidentRepository
       order by i.resolvedAt desc, i.id
       """)
   List<IncidentText> findImportedTexts();
+
+  /** The hash gives an order that has nothing to do with the content and never changes. */
+  @Query(
+      """
+      select i from IncidentEntity i
+      where i.source = com.triageai.incident.IncidentSource.KAFKA_JIRA
+      order by function('md5', i.jiraKey), i.id
+      """)
+  List<IncidentEntity> findImportedShuffled(Pageable range);
 
   @Query(
       """

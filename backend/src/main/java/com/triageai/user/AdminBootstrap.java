@@ -12,10 +12,10 @@ import org.springframework.util.StringUtils;
 
 /**
  * Creates the first ADMIN at startup, or stops the application if its settings are not valid. The
- * import command has nothing to do with accounts, so it leaves this out.
+ * commands to import and to evaluate have nothing to do with accounts, so they leave this out.
  */
 @Component
-@Profile("!import")
+@Profile("!import & !evaluate")
 class AdminBootstrap implements ApplicationRunner {
 
   private static final Logger log = LoggerFactory.getLogger(AdminBootstrap.class);

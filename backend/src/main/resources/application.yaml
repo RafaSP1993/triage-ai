@@ -66,6 +66,8 @@ triage:
     retry-delays: 2s, 10s
   import:
     limit: ${IMPORT_LIMIT:3000}
+  evaluation:
+    limit: ${EVALUATION_LIMIT:200}
 
 management:
   endpoints:
@@ -78,16 +80,12 @@ management:
         enabled: true
 
 ---
-# The import command. The security rules need a web server, so it listens where nobody can call it:
-# a random port that only its own container sees. It ends when the work is done.
+# The commands to import and to evaluate. The security rules need a web server, so it listens where nobody can call it:
+# a random port that only its own container sees. They end when the work is done.
 spring:
   config:
     activate:
-      on-profile: import
-  # It does not classify, so it needs no provider or key.
-  ai:
-    model:
-      chat: none
+      on-profile: import | evaluate
 server:
   port: 0
   address: 127.0.0.1
@@ -98,3 +96,13 @@ logging:
     com.triageai: info
     com.triageai.shared.security: error
     org.springdoc: error
+
+---
+# The import does not classify, so it needs no provider or key.
+spring:
+  config:
+    activate:
+      on-profile: import
+  ai:
+    model:
+      chat: none
