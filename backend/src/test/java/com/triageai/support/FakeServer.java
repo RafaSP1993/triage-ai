@@ -49,7 +49,9 @@ public final class FakeServer implements AutoCloseable {
     try (exchange) {
       var uri = exchange.getRequestURI();
       var body = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
-      var request = new Request(uri.getPath(), uri.getQuery() == null ? "" : uri.getQuery(), body);
+      var query = uri.getQuery() == null ? "" : uri.getQuery();
+      var authorization = exchange.getRequestHeaders().getFirst("Authorization");
+      var request = new Request(uri.getPath(), query, body, authorization);
       requests.add(request);
       Answer answer = answers.apply(request);
       answer.headers().forEach(exchange.getResponseHeaders()::add);
@@ -60,8 +62,12 @@ public final class FakeServer implements AutoCloseable {
     }
   }
 
-  /** What the application asked, with the query already decoded. */
-  public record Request(String path, String query, String body) {}
+  /**
+   * What the application asked, with the query already decoded.
+   *
+   * @param authorization the header, or {@code null} without it
+   */
+  public record Request(String path, String query, String body, String authorization) {}
 
   /** What the server says. */
   public record Answer(int status, Map<String, String> headers, String body) {

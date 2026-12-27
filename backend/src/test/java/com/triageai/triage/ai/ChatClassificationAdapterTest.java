@@ -42,11 +42,10 @@ import org.springframework.context.annotation.Import;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
-/** The real configuration of the three providers, against a local server that imitates them. */
+/** The real configuration of every provider, against a local server that imitates them. */
 class ChatClassificationAdapterTest {
 
   private static final JsonMapper JSON = JsonMapper.shared();
-  private static final String KEY = "secret-key-of-the-owner";
   private static final String VALID =
       """
       {"type": "BUG", "component": "STREAMS", "priority": "MAJOR"}
@@ -65,7 +64,7 @@ class ChatClassificationAdapterTest {
           .withUserConfiguration(Adapters.class);
 
   @ParameterizedTest
-  @ValueSource(strings = {"ollama", "anthropic", "openai"})
+  @ValueSource(strings = {"ollama", "anthropic", "openai", "deepseek", "mistral"})
   void classifiesWithEachProvider(String provider) {
     var requests =
         ask(
@@ -85,6 +84,7 @@ class ChatClassificationAdapterTest {
         switch (provider) {
           case "ollama" -> body.at("/format");
           case "anthropic" -> body.at("/output_config/format/schema");
+          case "deepseek" -> schemaInTheInstructions(body);
           default -> body.at("/response_format/json_schema/schema");
         };
     assertThat(schema.at("/properties/type/enum")).hasSize(IncidentType.values().length);
@@ -109,6 +109,52 @@ class ChatClassificationAdapterTest {
     JsonNode openai = askOnce("openai");
     assertThat(openai.at("/model").asString()).isEqualTo("gpt-6-luna");
     assertThat(openai.at("/reasoning_effort").asString()).isEqualTo("none");
+
+    JsonNode deepseek = askOnce("deepseek");
+    assertThat(deepseek.at("/model").asString()).isEqualTo("deepseek-flash");
+    assertThat(deepseek.at("/thinking/type").asString()).isEqualTo("disabled");
+    assertThat(deepseek.at("/temperature").asDouble(1)).isZero();
+
+    JsonNode mistral = askOnce("mistral");
+    assertThat(mistral.at("/model").asString()).isEqualTo("mistral-small-2603");
+    assertThat(mistral.at("/reasoning_effort").asString()).isEqualTo("none");
+    assertThat(mistral.at("/temperature").asDouble(1)).isZero();
+  }
+
+  /**
+   * DeepSeek accepts no schema, so the instructions carry it and the answer only has to be JSON.
+   */
+  @Test
+  void deepSeekReadsTheSchemaInTheInstructions() {
+    JsonNode body = askOnce("deepseek");
+
+    assertThat(body.at("/response_format/type").asString()).isEqualTo("json_object");
+    assertThat(body.at("/messages/0/role").asString()).isEqualTo("system");
+    assertThat(body.at("/messages/0/content").asString())
+        .startsWith("You classify incidents")
+        .contains("JSON");
+    assertThat(body.at("/messages/1/content").asString()).endsWith("\n</incident>");
+  }
+
+  @ParameterizedTest
+  @CsvSource({
+    "openai, /chat/completions, openai-key",
+    "deepseek, /chat/completions, deepseek-key",
+    "mistral, /v1/chat/completions, mistral-key"
+  })
+  void eachProviderOnlyGetsItsOwnKey(String provider, String path, String key) {
+    try (var server = new FakeServer(request -> says(provider, VALID))) {
+      withProvider(provider, server.url())
+          .run(context ->
+              context.getBean(ClassificationPort.class).classify(incident("Title", "Text")));
+
+      assertThat(server.requests())
+          .singleElement()
+          .satisfies(request -> {
+            assertThat(request.path()).isEqualTo(path);
+            assertThat(request.authorization()).isEqualTo("Bearer " + key);
+          });
+    }
   }
 
   @Test
@@ -185,7 +231,13 @@ class ChatClassificationAdapterTest {
     "openai, 429, UNAVAILABLE",
     "openai, 503, UNAVAILABLE",
     "openai, 401, REJECTED",
-    "openai, 400, REJECTED"
+    "openai, 400, REJECTED",
+    "deepseek, 429, UNAVAILABLE",
+    "deepseek, 503, UNAVAILABLE",
+    "deepseek, 402, REJECTED",
+    "mistral, 429, UNAVAILABLE",
+    "mistral, 500, UNAVAILABLE",
+    "mistral, 401, REJECTED"
   })
   @DisplayName("AC-004-04: each failure of a provider has its kind, and is asked only once")
   void eachFailureHasItsKind(String provider, int status, Kind kind) {
@@ -199,7 +251,9 @@ class ChatClassificationAdapterTest {
   @CsvSource({
     "ollama, triage.chat.ollama-timeout",
     "anthropic, spring.ai.anthropic.timeout",
-    "openai, spring.ai.openai.timeout"
+    "openai, spring.ai.openai.timeout",
+    "deepseek, triage.chat.deepseek.timeout",
+    "mistral, triage.chat.mistral.timeout"
   })
   @DisplayName("AC-004-04: a model that does not answer in time is not available")
   void doesNotWaitForever(String provider, String timeout) {
@@ -217,7 +271,7 @@ class ChatClassificationAdapterTest {
   }
 
   @ParameterizedTest
-  @ValueSource(strings = {"ollama", "anthropic", "openai"})
+  @ValueSource(strings = {"ollama", "anthropic", "openai", "deepseek", "mistral"})
   void aServerThatIsDownIsNotAvailable(String provider) {
     withProvider(provider, "http://localhost:1")
         .run(context -> assertFails(context.getBean(ClassificationPort.class), Kind.UNAVAILABLE));
@@ -247,7 +301,9 @@ class ChatClassificationAdapterTest {
   @ParameterizedTest
   @CsvSource({
     "anthropic, ANTHROPIC_API_KEY, CHAT_PROVIDER is anthropic but ANTHROPIC_API_KEY is not set.",
-    "openai, OPENAI_API_KEY, CHAT_PROVIDER is openai but OPENAI_API_KEY is not set."
+    "openai, OPENAI_API_KEY, CHAT_PROVIDER is openai but OPENAI_API_KEY is not set.",
+    "deepseek, DEEPSEEK_API_KEY, CHAT_PROVIDER is deepseek but DEEPSEEK_API_KEY is not set.",
+    "mistral, MISTRAL_API_KEY, CHAT_PROVIDER is mistral but MISTRAL_API_KEY is not set."
   })
   @DisplayName("AC-000-09: a provider without its key stops the application and names the variable")
   void aProviderNeedsItsKey(String provider, String variable, String message) {
@@ -261,10 +317,11 @@ class ChatClassificationAdapterTest {
   @DisplayName("AC-000-09: an unknown provider stops the application")
   void anUnknownProviderStops(String provider) {
     application
-        .withPropertyValues("CHAT_PROVIDER=" + provider, "OPENAI_API_KEY=" + KEY)
+        .withPropertyValues("CHAT_PROVIDER=" + provider, "OPENAI_API_KEY=openai-key")
         .run(context ->
             assertStops(
-                context.getStartupFailure(), "CHAT_PROVIDER must be ollama, anthropic or openai."));
+                context.getStartupFailure(),
+                "CHAT_PROVIDER must be ollama, anthropic, openai, deepseek or mistral."));
   }
 
   @Test
@@ -302,9 +359,23 @@ class ChatClassificationAdapterTest {
   private ApplicationContextRunner withProvider(String provider, String url) {
     return application.withPropertyValues(
         "CHAT_PROVIDER=" + provider,
-        "ANTHROPIC_API_KEY=" + KEY,
-        "OPENAI_API_KEY=" + KEY,
-        "spring.ai." + provider + ".base-url=" + url);
+        "ANTHROPIC_API_KEY=anthropic-key",
+        "OPENAI_API_KEY=openai-key",
+        "DEEPSEEK_API_KEY=deepseek-key",
+        "MISTRAL_API_KEY=mistral-key",
+        addressOf(provider) + "=" + url);
+  }
+
+  private static String addressOf(String provider) {
+    return switch (provider) {
+      case "deepseek", "mistral" -> "triage.chat." + provider + ".base-url";
+      default -> "spring.ai." + provider + ".base-url";
+    };
+  }
+
+  private static JsonNode schemaInTheInstructions(JsonNode body) {
+    String instructions = body.at("/messages/0/content").asString();
+    return JSON.readTree(instructions.substring(instructions.indexOf('{')));
   }
 
   private static Answer says(String provider, String text) {
@@ -325,19 +396,25 @@ class ChatClassificationAdapterTest {
           Answer.ok(
               JSON.writeValueAsString(
                   Map.of(
-                      "id", "chatcmpl-1",
-                      "object", "chat.completion",
-                      "created", 1,
-                      "model", "gpt-6-luna",
+                      "id",
+                      "chatcmpl-1",
+                      "object",
+                      "chat.completion",
+                      "created",
+                      1,
+                      "model",
+                      "any",
+                      "usage",
+                      Map.of("prompt_tokens", 1, "completion_tokens", 1, "total_tokens", 2),
                       "choices",
-                          List.of(
-                              Map.of(
-                                  "index",
-                                  0,
-                                  "finish_reason",
-                                  "stop",
-                                  "message",
-                                  Map.of("role", "assistant", "content", text))))));
+                      List.of(
+                          Map.of(
+                              "index",
+                              0,
+                              "finish_reason",
+                              "stop",
+                              "message",
+                              Map.of("role", "assistant", "content", text))))));
     };
   }
 
@@ -368,6 +445,11 @@ class ChatClassificationAdapterTest {
 
   @Configuration(proxyBeanMethods = false)
   @EnableConfigurationProperties(ChatProperties.class)
-  @Import({ChatProviderCheck.class, OllamaChatConfig.class, ChatClassificationAdapter.class})
+  @Import({
+    ChatProviderCheck.class,
+    OllamaChatConfig.class,
+    HostedChatConfig.class,
+    ChatClassificationAdapter.class
+  })
   static class Adapters {}
 }

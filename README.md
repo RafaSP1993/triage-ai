@@ -50,9 +50,9 @@ run `docker compose up` again.
 | `JWT_SECRET` | Signs the sessions: Base64 of at least 32 random bytes, for example from `openssl rand -base64 32` | A random key: everyone logs in again after a restart |
 | `DB_PASSWORD` | Password of the database | A local default; the database has no published port |
 | `IMPORT_LIMIT` | Most incidents that the [import](#import-incidents-from-kafka) loads | 3,000 |
-| `CHAT_PROVIDER` | Who [classifies](#classification): `ollama`, `anthropic` or `openai` | `ollama`, on your computer and without a key |
-| `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` | Your key, only for the provider that you choose | The application stops, and says why, if the chosen provider has no key |
-| `OLLAMA_CHAT_MODEL`, `ANTHROPIC_CHAT_MODEL`, `OPENAI_CHAT_MODEL` | Model of each provider | `granite4.2:3b`, `claude-haiku-5-5` and `gpt-6-luna` |
+| `CHAT_PROVIDER` | Who [classifies](#classification): `ollama`, `anthropic`, `openai`, `deepseek` or `mistral` | `ollama`, on your computer and without a key |
+| `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `DEEPSEEK_API_KEY`, `MISTRAL_API_KEY` | Your key, only for the provider that you choose | The application stops, and says why, if the chosen provider has no key |
+| `OLLAMA_CHAT_MODEL`, `ANTHROPIC_CHAT_MODEL`, `OPENAI_CHAT_MODEL`, `DEEPSEEK_CHAT_MODEL`, `MISTRAL_CHAT_MODEL` | Model of each provider | `granite4.2:3b`, `claude-haiku-5-5`, `gpt-6-luna`, `deepseek-flash` and `mistral-small-2603` |
 | `EVALUATION_LIMIT` | How many incidents the [evaluation](#how-good-it-is) classifies | 200 |
 | `EMBEDDING_MODEL` | Local model that prepares incidents for similarity search. Its vectors must have 1,024 dimensions | `qwen3-embedding:0.6b` |
 
@@ -108,11 +108,14 @@ has no tools, and an answer outside the list of allowed values is rejected.
 
 ### With your own key
 
-Set `CHAT_PROVIDER` and the key of that provider. The title and the first 2,000 characters of the
-description of every new or edited incident are then sent to Anthropic or OpenAI, and they charge you:
-about 0.25 USD for every 1,000 incidents with the default models, estimated in December 2026. With
-Ollama, nothing leaves your computer. Claude and OpenAI are tested against a local server that imitates
-them, not against the real ones.
+Keys of Claude (`anthropic`), OpenAI, DeepSeek and Mistral work. Set `CHAT_PROVIDER` and the key of that
+provider. The title and the first 2,000 characters of the description of every new or edited incident
+are then sent to it, and it charges you: between 0.25 and 0.70 USD for every 1,000 incidents with the
+default models, estimated in December 2026. With Ollama, nothing leaves your computer.
+
+The four are tested against a local server that imitates them, not against the real ones. DeepSeek is
+the only one that cannot be forced to choose from the list of allowed values, so more of its answers may
+be rejected.
 
 The new incidents then need no Ollama: `docker compose up frontend` starts the application without it.
 
@@ -153,7 +156,7 @@ several components counts, and many people leave the priority as Jira proposes i
 
 Java 25, Spring Boot 4.2, Spring Security with JWT, Spring Data JPA and Flyway; Angular 22 with
 signals and Angular Material; PostgreSQL 18 with pgvector; Spring AI with local Ollama models, or
-Claude or OpenAI with your own key. All versions are in [docs/tech-stack.md](docs/tech-stack.md), and
+Claude, OpenAI, DeepSeek or Mistral with your own key. All versions are in [docs/tech-stack.md](docs/tech-stack.md), and
 the design and its reasons in [docs/architecture.md](docs/architecture.md).
 
 ## Development

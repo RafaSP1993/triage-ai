@@ -8,10 +8,6 @@ import org.springframework.ai.ollama.api.OllamaChatOptions;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.core.retry.RetryPolicy;
-import org.springframework.core.retry.RetryTemplate;
-import org.springframework.http.client.JdkClientHttpRequestFactory;
-import org.springframework.web.client.RestClient;
 
 /**
  * The local chat model, instead of the one of Spring AI: that one waits for an answer without a
@@ -35,7 +31,7 @@ class OllamaChatConfig {
                 .numCtx(CONTEXT_TOKENS)
                 .disableThinking()
                 .build())
-        .retryTemplate(new RetryTemplate(RetryPolicy.withMaxRetries(0)))
+        .retryTemplate(RestCalls.onlyOnce())
         .build();
   }
 
@@ -45,11 +41,9 @@ class OllamaChatConfig {
   }
 
   private static OllamaApi ollamaApi(OllamaConnectionDetails connection, Duration timeout) {
-    var requests = new JdkClientHttpRequestFactory();
-    requests.setReadTimeout(timeout);
     return OllamaApi.builder()
         .baseUrl(connection.getBaseUrl())
-        .restClientBuilder(RestClient.builder().requestFactory(requests))
+        .restClientBuilder(RestCalls.withTimeout(timeout))
         .build();
   }
 }

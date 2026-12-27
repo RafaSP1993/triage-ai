@@ -33,6 +33,8 @@ import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.prompt.ChatOptions;
 import org.springframework.ai.chat.prompt.Prompt;
+import org.springframework.ai.deepseek.DeepSeekChatOptions;
+import org.springframework.ai.deepseek.api.ResponseFormat;
 import org.springframework.ai.model.tool.StructuredOutputChatOptions;
 import org.springframework.ai.retry.NonTransientAiException;
 import org.springframework.ai.retry.TransientAiException;
@@ -51,6 +53,7 @@ import tools.jackson.databind.json.JsonMapper;
  *
  * <p>The rules go in the system message and the incident, as data between marks, in the user
  * message. Every provider gets a schema with the allowed values, and the answer is checked again.
+ * DeepSeek accepts no schema apart, so it goes at the end of the instructions.
  */
 @Component
 @Profile("!" + KafkaImportCommand.PROFILE)
@@ -83,7 +86,7 @@ class ChatClassificationAdapter implements ClassificationPort {
     this.chatModel = chatModel;
     this.localModel = localModel;
     this.properties = properties;
-    this.instructions = new SystemMessage(readPrompt());
+    this.instructions = new SystemMessage(instructionsFor(chatModel.getOptions()));
     this.options = withSchema(chatModel.getOptions());
   }
 
@@ -173,7 +176,7 @@ class ChatClassificationAdapter implements ClassificationPort {
     return switch (failure) {
       case ResourceAccessException e -> Kind.UNAVAILABLE;
       case TransientAiException e -> Kind.UNAVAILABLE;
-      // Spring AI only gives the status of Ollama at the start of the message.
+      // Without a client of the provider, Spring AI only gives the status in the message.
       case NonTransientAiException e when startsWith(e, TOO_MANY_REQUESTS) -> Kind.UNAVAILABLE;
       case AnthropicIoException e -> Kind.UNAVAILABLE;
       case AnthropicRetryableException e -> Kind.UNAVAILABLE;
@@ -197,12 +200,27 @@ class ChatClassificationAdapter implements ClassificationPort {
     return temporary ? Kind.UNAVAILABLE : Kind.REJECTED;
   }
 
-  /** The task is simple, so Claude reasons as little as it can. The other two do not at all. */
+  /** The task is simple, so Claude reasons as little as it can. The others do not at all. */
   private static ChatOptions withSchema(ChatOptions defaults) {
     if (defaults instanceof AnthropicChatOptions anthropic) {
       return anthropic.mutate().effort(OutputConfig.Effort.LOW).outputSchema(schema()).build();
     }
+    if (defaults instanceof DeepSeekChatOptions deepSeek) {
+      return deepSeek
+          .mutate()
+          .responseFormat(ResponseFormat.builder().type(ResponseFormat.Type.JSON_OBJECT).build())
+          .build();
+    }
     return ((StructuredOutputChatOptions) defaults).mutate().outputSchema(schema()).build();
+  }
+
+  private static String instructionsFor(ChatOptions options) {
+    if (options instanceof DeepSeekChatOptions) {
+      return readPrompt()
+          + "\nAnswer only with a JSON object that follows this JSON schema:\n"
+          + schema();
+    }
+    return readPrompt();
   }
 
   private static String schema() {

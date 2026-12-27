@@ -33,9 +33,13 @@ class ChatProviderCheck implements BeanFactoryPostProcessor, EnvironmentAware {
           requireKey("anthropic", "spring.ai.anthropic.api-key", "ANTHROPIC_API_KEY");
       case ChatProperties.OPENAI ->
           requireKey("openai", "spring.ai.openai.api-key", "OPENAI_API_KEY");
+      case ChatProperties.DEEPSEEK ->
+          requireKey("deepseek", "triage.chat.deepseek.api-key", "DEEPSEEK_API_KEY");
+      case ChatProperties.MISTRAL ->
+          requireKey("mistral", "triage.chat.mistral.api-key", "MISTRAL_API_KEY");
       default ->
           throw new InvalidConfigurationException(
-              "CHAT_PROVIDER must be ollama, anthropic or openai.");
+              "CHAT_PROVIDER must be ollama, anthropic, openai, deepseek or mistral.");
     }
   }
 

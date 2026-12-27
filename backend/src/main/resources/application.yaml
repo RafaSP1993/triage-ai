@@ -61,7 +61,17 @@ triage:
       ollama: ${OLLAMA_CHAT_MODEL:granite4.2:3b}
       anthropic: ${ANTHROPIC_CHAT_MODEL:claude-haiku-5-5}
       openai: ${OPENAI_CHAT_MODEL:gpt-6-luna}
+      deepseek: ${DEEPSEEK_CHAT_MODEL:deepseek-flash}
+      mistral: ${MISTRAL_CHAT_MODEL:mistral-small-2603}
     ollama-timeout: 120s
+    deepseek:
+      base-url: https://api.deepseek.com
+      api-key: ${DEEPSEEK_API_KEY:}
+      timeout: 30s
+    mistral:
+      base-url: https://api.mistral.ai
+      api-key: ${MISTRAL_API_KEY:}
+      timeout: 30s
   classification:
     retry-delays: 2s, 10s
   import:
