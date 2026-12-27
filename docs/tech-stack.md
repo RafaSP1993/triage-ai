@@ -27,9 +27,9 @@ PostgreSQL 19 exists, but Flyway 12.11.0, managed by Spring Boot, asks for an up
 | Use | Provider | Model |
 | --- | --- | --- |
 | Embeddings | Ollama, always | `qwen3-embedding:0.6b`, 1,024 dimensions |
-| Chat, default | Ollama | To be decided |
-| Chat, optional | Anthropic, with `ANTHROPIC_API_KEY` | To be decided |
-| Chat, optional | OpenAI, with `OPENAI_API_KEY` | To be decided |
+| Chat, default | Ollama | `granite4.2:3b` |
+| Chat, optional | Anthropic, with `ANTHROPIC_API_KEY` | `claude-haiku-5-5` |
+| Chat, optional | OpenAI, with `OPENAI_API_KEY` | `gpt-6-luna` |
 
 Provider and model names are configuration, never constants in the code. Set the model explicitly:
 the defaults in Spring AI are older models.

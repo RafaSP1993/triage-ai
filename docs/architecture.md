@@ -61,10 +61,11 @@ in-process event, so incidents work when the AI does not.
 ### Create and classify
 
 1. `POST /api/v1/incidents` saves the incident with classification `PENDING` and returns `201`.
-2. After the commit, an in-process listener classifies it on another thread and stores its embedding.
+2. After the commit, a single worker thread classifies it. The model is called outside any transaction.
 3. The result becomes `COMPLETED` or `FAILED`. A failed one can be retried by hand.
 4. If the process stops in between, the row stays `PENDING`. On startup, pending rows are retried.
-5. When an agent corrects the classification, the original prediction is kept, to measure accuracy.
+5. A new text raises the `request` number of the row, so the answer to the old text is discarded.
+6. When an agent corrects the classification, the original proposal is kept, to measure accuracy.
 
 ### Import from Kafka
 
@@ -99,14 +100,10 @@ threshold belongs to one embedding model and is measured again if that model cha
 | Embeddings always local, chat provider configurable | One set of vectors and one threshold; the app works without any key; Claude has no embeddings API | Embeddings from each provider, which cannot be mixed and need recalculating |
 | Fixing commit message as the solution of imported incidents | Jira has no solution field and its comments are mostly coordination | Jira comments |
 | Imported incidents are read-only | A new import would overwrite edits, and suggestions cite them | Editable by agents |
-| Ollama starts only with the import, until classification needs it | Its image downloads 3.5 GB, and the rest of the application works without it | With every `docker compose up` |
+| Ollama starts with `docker compose up`, and nothing waits for it | Classification works without another command, and the rest of the application opens at once | A separate Compose profile: a smaller first download, but every classification fails until the reader finds it |
+| Pending rows in the database are the queue of the classification | Nothing is lost if the application stops, and no other service is needed. A `request` number tells a late answer from the current one | Message broker; a queue only in memory |
+| Chat models with a fixed schema classify | They were better than the decision models of Spring AI in our [measurement](specs/004-classification/plan.md#choosing-the-model), and work with the three providers | Decision models, with none for Claude |
 | Kafka's Git history read with JGit | Needs no Git program in the image or in the tests | Git command; GitHub API, limited to 60 requests an hour |
 | Import as a Java command in the backend | Reuses the domain, validation and tests | Separate Python script |
 
 Write an ADR in `docs/adr/` when a decision is costly to reverse and had a real alternative.
-
-## To verify in the plan
-
-- Loading the Ollama, Anthropic and OpenAI modules together and starting without unused keys.
-- Structured output with each provider, using the models chosen.
-- Which Ollama chat model classifies well enough on the owner's computer.

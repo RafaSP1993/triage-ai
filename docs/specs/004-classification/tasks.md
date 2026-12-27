@@ -1,0 +1,39 @@
+# 004: Tasks
+
+Status: Approved
+Plan: [plan.md](plan.md)
+
+Each task leaves the build green and includes its tests. Each one is at least one commit, in this order, on `feat/004-classification`.
+
+## Before the code
+
+- [ ] T1: Add the approved changes to `spec.md`, and the chat models and the start of Ollama to `docs/tech-stack.md` and `docs/architecture.md`.
+
+## Storage and rules
+
+- [ ] T2: `incident_classification` table with its entity and repository, and the `PENDING` rows of existing incidents.
+- [ ] T3: `IncidentService` publishes `IncidentTextChanged` only for a new or really changed text, and can set or clear the three values without touching the version or the date. A person and the worker can save at the same instant.
+- [ ] T4: `ClassificationService`: pending on creation and edit, `request` number, late answers discarded, correction and retry. (AC-004-05, AC-004-06, AC-004-07, AC-004-08)
+
+## Model
+
+- [ ] T5: The three Spring AI modules, provider and model by variable, and the check at startup. The import still needs no key. (AC-000-09)
+- [ ] T6: `ClassificationPort` and its adapter: prompt file, marks around the incident, shortened text, schema and check against the catalogue. (AC-004-03, AC-004-10)
+- [ ] T7: Time limits, attempts and kinds of failure, with the retries of Spring AI turned off. (AC-004-04)
+- [ ] T8: Worker: starts after the commit, downloads the local model if it is missing, and takes up the pending ones at startup. (AC-004-01, AC-004-02, AC-004-09, AC-000-08)
+
+## API and interface
+
+- [ ] T9: The three endpoints, with roles, error codes, the OpenAPI document and the generated client. (AC-000-03, AC-000-04, AC-000-06)
+- [ ] T10: Classification section on the incident page: pending, completed, failed and corrected, asking again while pending. (AC-004-01, AC-004-02, AC-000-10)
+- [ ] T11: Original proposal, retry and correction for AGENT and ADMIN, keeping what they chose after a conflict. (AC-004-05, AC-004-06)
+
+## Start and evaluation
+
+- [ ] T12: Ollama in `docker compose up` without the backend waiting for it, and CI without Ollama. The end-to-end journey corrects a failed classification by hand. (AC-000-01, AC-000-08, AC-004-06)
+- [ ] T13: `evaluate` command: fixed sample, accuracy per field and baseline. (AC-004-11)
+
+## Closing
+
+- [ ] T14: Real run with the local model: the evaluation, and one incident from its creation to its correction. Results in the pull request.
+- [ ] T15: README: what it does, variables, first download, use with a key and what is sent, evaluation and its result, limits, and the status of this spec.
