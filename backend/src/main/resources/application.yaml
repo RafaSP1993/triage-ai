@@ -80,8 +80,8 @@ management:
         enabled: true
 
 ---
-# The commands to import and to evaluate. The security rules need a web server, so it listens where nobody can call it:
-# a random port that only its own container sees. They end when the work is done.
+# The commands to import and to evaluate. The security rules need a web server, so it listens where
+# nobody can call it: a random port that only its own container sees. They end when the work is done.
 spring:
   config:
     activate:
