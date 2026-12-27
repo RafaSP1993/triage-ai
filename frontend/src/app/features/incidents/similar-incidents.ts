@@ -13,7 +13,7 @@ import { RouterLink } from '@angular/router';
 
 import { Api } from '../../api/api';
 import { findSimilarIncidents, retrySimilarIncidents } from '../../api/functions';
-import { SimilarIncidentsResponse } from '../../api/models';
+import { SimilarIncidentResponse, SimilarIncidentsResponse } from '../../api/models';
 import { messageOf } from '../../core/api-problem';
 import { LoadFailure } from '../../shared/load-failure';
 import { reloadWhile } from '../../shared/reload-while';
@@ -77,10 +77,9 @@ export class SimilarIncidents {
     });
   }
 
-  /** Cuts between two words, so it never splits a character either. */
-  protected startOf(solution: string): string {
-    const start = solution.slice(0, SHORT_SOLUTION);
-    return `${start.replace(/\s+\S*$/, '')}…`;
+  /** The whole solution, or its start. The page keeps its spaces, so the template adds none. */
+  protected shown({ id, resolution }: SimilarIncidentResponse): string {
+    return this.isExpanded(id) ? resolution : startOf(resolution);
   }
 
   protected async retry(): Promise<void> {
@@ -94,6 +93,12 @@ export class SimilarIncidents {
       this.isSending.set(false);
     }
   }
+}
+
+/** Cuts between two words, so it never splits a character either. */
+function startOf(solution: string): string {
+  const start = solution.slice(0, SHORT_SOLUTION);
+  return `${start.replace(/\s+\S*$/, '')}…`;
 }
 
 function explanationOf({ status, incidents, nothingToCompare }: SimilarIncidentsResponse): string {

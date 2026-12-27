@@ -19,42 +19,42 @@
     @if (found.nothingToCompare) {
       <p>To load those of Apache Kafka, run <code>docker compose run --rm import</code>.</p>
     }
-    <ol>
-      @for (incident of found.incidents; track incident.id) {
-        <li>
-          <h3 [id]="'similar-' + incident.id">
-            <a [routerLink]="['/incidents', incident.id]">{{ incident.title }}</a>
-          </h3>
-          <p class="origin">
-            Similarity {{ incident.similarity | percent }} · {{ sources[incident.source] }}
-            @if (incident.component) {
-              · {{ components[incident.component] }}
-            }
-            @if (incident.jiraUrl) {
-              ·
-              <a [href]="incident.jiraUrl" target="_blank" rel="noopener noreferrer">
-                {{ incident.jiraKey }} in Jira (opens in a new tab)
-              </a>
-            }
-          </p>
-          @if (isLong(incident.resolution)) {
-            <p class="text">
-              {{ isExpanded(incident.id) ? incident.resolution : startOf(incident.resolution) }}
+    @if (found.incidents.length > 0) {
+      <ol>
+        @for (incident of found.incidents; track incident.id) {
+          <li>
+            <h3 [id]="'similar-' + incident.id">
+              <a [routerLink]="['/incidents', incident.id]">{{ incident.title }}</a>
+            </h3>
+            <p class="origin">
+              Similarity {{ incident.similarity | percent }} · {{ sources[incident.source] }}
+              @if (incident.component) {
+                · {{ components[incident.component] }}
+              }
+              @if (incident.jiraUrl) {
+                ·
+                <a [href]="incident.jiraUrl" target="_blank" rel="noopener noreferrer">
+                  {{ incident.jiraKey }} in Jira (opens in a new tab)
+                </a>
+              }
             </p>
-            <button
-              matButton
-              type="button"
-              [attr.aria-expanded]="isExpanded(incident.id)"
-              [attr.aria-describedby]="'similar-' + incident.id"
-              (click)="toggle(incident.id)"
-            >
-              {{ isExpanded(incident.id) ? 'Show less' : 'Show the whole solution' }}
-            </button>
-          } @else {
-            <p class="text">{{ incident.resolution }}</p>
-          }
-        </li>
-      }
-    </ol>
+            @if (isLong(incident.resolution)) {
+              <p class="text">{{ shown(incident) }}</p>
+              <button
+                matButton
+                type="button"
+                [attr.aria-expanded]="isExpanded(incident.id)"
+                [attr.aria-describedby]="'similar-' + incident.id"
+                (click)="toggle(incident.id)"
+              >
+                {{ isExpanded(incident.id) ? 'Show less' : 'Show the whole solution' }}
+              </button>
+            } @else {
+              <p class="text">{{ incident.resolution }}</p>
+            }
+          </li>
+        }
+      </ol>
+    }
   }
 </section>

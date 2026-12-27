@@ -143,6 +143,7 @@ describe('SimilarIncidents', () => {
       document.querySelector('app-similar-incidents button[aria-expanded]');
 
     expect(cases()[0]).toContain('word…');
+    expect(document.querySelector('app-similar-incidents .text')?.textContent).toMatch(/^word/);
     expect(cases()[0]).not.toContain('the end');
     expect(button()?.getAttribute('aria-expanded')).toBe('false');
 

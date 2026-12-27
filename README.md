@@ -14,7 +14,7 @@ approved [specification](docs/specs/README.md).
 | [002 Incidents](docs/specs/002-incidents/spec.md) | Implemented |
 | [003 Kafka import](docs/specs/003-kafka-import/spec.md) | Implemented |
 | [004 Classification](docs/specs/004-classification/spec.md) | Implemented |
-| [005 Similar incidents](docs/specs/005-similar-incidents/spec.md) | Specified |
+| [005 Similar incidents](docs/specs/005-similar-incidents/spec.md) | Implemented |
 | [006 Suggested solution](docs/specs/006-suggested-solution/spec.md) | Specified |
 | [007 Dashboard](docs/specs/007-dashboard/spec.md) | Specified |
 
@@ -31,10 +31,11 @@ docker compose up
 - Application: <http://localhost:4200>
 - API documentation: <http://localhost:8080/swagger-ui.html>
 
-The first start downloads 5.7 GB: 3.5 of [Ollama](https://ollama.com) and 2.2 of the local model that
-classifies the incidents. The model arrives while the application already works, and new incidents wait
-for it as pending. To start without them, use `docker compose up frontend`: the classification of each
-incident then fails, and an `AGENT` can fill it in by hand.
+The first use downloads 6.3 GB: 3.5 of [Ollama](https://ollama.com), 2.2 of the local model that
+classifies the incidents and 0.6 of the one that finds similar ones. The models arrive while the
+application already works, and new incidents wait for them. To start without them, use
+`docker compose up frontend`: the classification of each incident then fails, an `AGENT` can fill it in
+by hand, and there are no similar incidents.
 
 Both addresses listen only on your own computer. `docker compose down` stops them and keeps the data;
 `docker compose down --volumes` also deletes the data.
@@ -54,7 +55,8 @@ run `docker compose up` again.
 | `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `DEEPSEEK_API_KEY`, `MISTRAL_API_KEY` | Your key, only for the provider that you choose | The application stops, and says why, if the chosen provider has no key |
 | `OLLAMA_CHAT_MODEL`, `ANTHROPIC_CHAT_MODEL`, `OPENAI_CHAT_MODEL`, `DEEPSEEK_CHAT_MODEL`, `MISTRAL_CHAT_MODEL` | Model of each provider | `granite4.2:3b`, `claude-haiku-5-5`, `gpt-6-luna`, `deepseek-flash` and `mistral-small-2603` |
 | `EVALUATION_LIMIT` | How many incidents the [evaluation](#how-good-it-is) classifies | 200 |
-| `EMBEDDING_MODEL` | Local model that prepares incidents for similarity search. Its vectors must have 1,024 dimensions | `qwen3-embedding:0.6b` |
+| `EMBEDDING_MODEL` | Local model that finds [similar incidents](#similar-incidents). Its vectors must have 1,024 dimensions | `qwen3-embedding:0.6b` |
+| `SIMILARITY_THRESHOLD` | Lowest similarity to show an incident, from 0 to 1 | 0.65 |
 
 ### The first administrator
 
@@ -117,7 +119,8 @@ Mistral is [measured](#how-good-it-is) with its real service. Claude, OpenAI and
 tested against a local server that imitates them. DeepSeek is the only one that cannot be forced to
 choose from the list of allowed values, so more of its answers may be rejected.
 
-The new incidents then need no Ollama: `docker compose up frontend` starts the application without it.
+The classification then needs no Ollama, but similar incidents always do: they are found with a local
+model, whoever classifies.
 
 ### How good it is
 
@@ -142,6 +145,47 @@ small enough to be chance. The type and the component help. The priority does no
 answering "major" would be right more often. Jira is not a perfect reference either: only the first of
 several components counts, and many people leave the priority as Jira proposes it.
 
+## Similar incidents
+
+An `AGENT` or `ADMIN` who opens an incident sees up to five resolved ones that are close in meaning, even
+if they use other words, and how each was solved. They come from the import and from the incidents
+resolved in the application. A `USER` does not see them, because they belong to other people.
+
+A local model turns the title and the first 2,000 characters of the description into a vector, in the
+background, and PostgreSQL finds the nearest ones. Nothing leaves your computer, whichever provider
+classifies. If the model fails, the page says so and an `AGENT` can ask again.
+
+### How good the search is
+
+```bash
+docker compose run --rm evaluate-search
+```
+
+It needs the [import](#import-incidents-from-kafka) first, changes nothing and takes about a minute. Two files
+in the repository say what to expect: 136 pairs of incidents that Jira links to each other, and 40
+invented incidents about other subjects, which should find nothing.
+
+| Lowest similarity | Linked incident among the five shown | Invented incidents that find something, of 40 | Incidents with at least one case |
+| --- | --- | --- | --- |
+| None | 53.5% | 40 | 100% |
+| 0.55 | 53.1% | 2 | 98.9% |
+| 0.60 | 52.7% | 0 | 96.0% |
+| **0.65** | **50.4%** | **0** | **86.5%** |
+| 0.70 | 42.0% | 0 | 68.3% |
+| 0.75 | 31.0% | 0 | 39.4% |
+
+Measured on 27 December 2026 with 2,373 incidents, 226 of them linked, and `qwen3-embedding:0.6b`. No
+invented incident finds anything from 0.60. The default is one step higher, 0.65, to leave a margin: 40
+texts are few, and between both values most results only share the area of Kafka.
+
+**Half of the linked incidents do not appear.** A link in Jira often means "see also" and not "same
+problem", and a good result without a link counts as an error, so the figure is only an approximation.
+Take the results as similar cases to read, not as the solution.
+
+To use another embedding model, set `EMBEDDING_MODEL`, start the application again, run the import, which
+prepares every incident again, and set `SIMILARITY_THRESHOLD` to a value that suits it: this command
+shows the lowest one with which no invented incident finds anything.
+
 ## What it does
 
 - Anyone with an account reports an incident, follows it and edits it while it is open.
@@ -151,6 +195,7 @@ several components counts, and many people leave the priority as Jira proposes i
   address, so it can be shared.
 - A model proposes the type, component and priority of each new incident, and an `AGENT` can correct
   them.
+- An `AGENT` sees how similar incidents were solved.
 - Incidents imported from Kafka arrive resolved and classified, and nobody can change them.
 - If two people change the same incident, the second one is told and loses nothing they wrote.
 
@@ -189,9 +234,10 @@ the rules of the `main` branch on GitHub.
 
 - The proposed priority is wrong half of the time, because the text of an incident rarely says how
   serious it is.
-- Incidents are classified one at a time. Without a graphics card, many created at once wait in line.
-- The import prepares incidents for similarity search, but nothing shows similar ones yet. That is spec
-  005.
+- Incidents are classified, and prepared for the search, one at a time. Without a graphics card, many
+  created at once wait in line.
+- The search of similar incidents misses about half of the known relations, and its threshold rests on
+  40 invented texts.
 - There is no history of changes. An `AGENT` can edit the text of a reporter, and only the date of the
   last change shows it.
 - A session lasts 60 minutes and is not renewed.

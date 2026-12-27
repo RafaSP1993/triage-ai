@@ -44,7 +44,9 @@ Jira links 226 of them to another one in the set. For each, we checked whether a
 - The threshold depends on very few texts. One about updating a logging library reached 0.649, because Kafka has incidents about the same thing.
 - We also wrote 20 short incidents about Kafka, as a user would. With 0.65, 19 find a case. The other one, about a wrong default value in the documentation, loses a good result of 0.58.
 
-At 0.65, 79% of the incidents have two cases or more, and 71% have three or more. Spec 006 will use this to decide how many cases are enough.
+Measured again with the finished `evaluate-search` command, the figures are slightly lower: at 0.65, 50.4% of the linked incidents appear, 86.5% of the incidents have one case or more, 76.4% two and 68.4% three. No unrelated text finds anything from 0.60, so 0.65 leaves a small margin. The README has the whole table.
+
+In this first measurement, at 0.65, 79% of the incidents have two cases or more, and 71% have three or more. Spec 006 will use this to decide how many cases are enough.
 
 ## Approach
 
