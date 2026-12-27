@@ -10,14 +10,35 @@ spring:
       hibernate.jdbc.time_zone: UTC
   ai:
     model:
-      # Only embeddings, until classification arrives.
+      # Similarity search always uses the local model.
       embedding: ollama
-      chat: none
+      chat: ${triage.chat.provider}
+      # What the modules of the providers also offer and nobody uses.
       decision: none
+      embedding.text: none
+      image: none
+      audio.speech: none
+      audio.transcription: none
+      moderation: none
     ollama:
       base-url: ${OLLAMA_URL:http://localhost:11434}
       embedding:
         model: ${triage.embedding.model}
+    # The application repeats failed calls itself, the same way with every provider.
+    anthropic:
+      api-key: ${ANTHROPIC_API_KEY:}
+      timeout: 30s
+      max-retries: 0
+      chat:
+        model: ${triage.chat.models.anthropic}
+        max-tokens: 2048
+    openai:
+      api-key: ${OPENAI_API_KEY:}
+      timeout: 30s
+      max-retries: 0
+      chat:
+        model: ${triage.chat.models.openai}
+        reasoning-effort: none
 
 springdoc:
   default-produces-media-type: application/json
@@ -34,6 +55,15 @@ triage:
     password: ${ADMIN_PASSWORD:}
   embedding:
     model: ${EMBEDDING_MODEL:qwen3-embedding:0.6b}
+  chat:
+    provider: ${CHAT_PROVIDER:ollama}
+    models:
+      ollama: ${OLLAMA_CHAT_MODEL:granite4.2:3b}
+      anthropic: ${ANTHROPIC_CHAT_MODEL:claude-haiku-5-5}
+      openai: ${OPENAI_CHAT_MODEL:gpt-6-luna}
+    ollama-timeout: 120s
+  classification:
+    retry-delays: 2s, 10s
   import:
     limit: ${IMPORT_LIMIT:3000}
 
@@ -54,6 +84,10 @@ spring:
   config:
     activate:
       on-profile: import
+  # It does not classify, so it needs no provider or key.
+  ai:
+    model:
+      chat: none
 server:
   port: 0
   address: 127.0.0.1
