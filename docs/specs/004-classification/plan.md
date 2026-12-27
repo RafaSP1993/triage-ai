@@ -166,6 +166,8 @@ It works like the import: a second service with the same image and the Spring pr
 - `EVALUATION_LIMIT` changes the number of incidents. With a paid provider, the command first says how many it will send.
 - The README publishes the result, whatever it is.
 
+Result with `granite4.2:3b` on 27 December 2026: type 74.0%, component 53.5% and priority 49.0%, against 62.0%, 30.0% and 55.5% of the most common value. Type and component are lower than in the [first measurement](#choosing-the-model), which used half as many incidents. We sent 24 of those again through the application and it gave the same type and component to all of them, so the difference comes from the incidents and not from the code.
+
 Jira is not a perfect reference. An incident can fit several components and only the first one counts, and many people leave the priority as Jira proposes it.
 
 ## Test plan
@@ -192,7 +194,7 @@ No test calls a real model. The backend uses a fake one that can wait, fail or a
 
 Tests also cover an agent who starts work with the page opened before the model answered, a person and the worker saving at the same instant, an edit that changes nothing, an incident resolved while pending, and a text whose cut would split an emoji.
 
-In CI, `docker compose up` runs without the `ollama` service. The end-to-end journey sees the classification fail and an agent fill it in, which proves that the application works without a model. CI never downloads one.
+In CI, `docker compose up frontend` starts everything except Ollama. The end-to-end journey sees the classification fail and an agent fill it in, which proves that the application works without a model. CI never downloads one.
 
 Before asking for the merge, the evaluation runs against the real local model and the pull request gives its result. Claude and OpenAI are only tested against a local server that imitates them, unless the owner provides a key.
 

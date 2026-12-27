@@ -35,5 +35,5 @@ Each task leaves the build green and includes its tests. Each one is at least on
 
 ## Closing
 
-- [ ] T14: Real run with the local model: the evaluation, and one incident from its creation to its correction. Results in the pull request.
-- [ ] T15: README: what it does, variables, first download, use with a key and what is sent, evaluation and its result, limits, and the status of this spec.
+- [x] T14: Real run with the local model: the evaluation, and one incident from its creation to its correction. Results in the pull request.
+- [x] T15: README: what it does, variables, first download, use with a key and what is sent, evaluation and its result, limits, and the status of this spec.
