@@ -11,8 +11,14 @@ import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 import java.time.Instant;
 import java.util.UUID;
+import org.hibernate.annotations.DynamicUpdate;
 
+/**
+ * Only writes the columns that changed, so a person who saves never overwrites the classification
+ * that arrived meanwhile.
+ */
 @Entity
+@DynamicUpdate
 @Table(name = "incident")
 class IncidentEntity {
 
@@ -99,6 +105,10 @@ class IncidentEntity {
     this.resolution = imported.resolution();
     this.updatedAt = imported.updatedAt();
     this.resolvedAt = imported.resolvedAt();
+  }
+
+  boolean hasText(String otherTitle, String otherDescription) {
+    return title.equals(otherTitle) && description.equals(otherDescription);
   }
 
   void edit(String newTitle, String newDescription, Instant changedAt) {
