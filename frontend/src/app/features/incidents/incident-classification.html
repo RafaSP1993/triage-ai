@@ -1,0 +1,104 @@
+<section aria-labelledby="classification">
+  <h2 id="classification">Classification</h2>
+  @if (classification.error(); as error) {
+    <app-load-failure [error]="error" (retry)="classification.reload()" />
+  } @else {
+    <p role="status">{{ news() }}</p>
+  }
+  @if (failure(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+
+  @if (classification.hasValue()) {
+    @let current = classification.value();
+    <dl>
+      @if (current.type) {
+        <dt>Type</dt>
+        <dd>{{ types[current.type] }}</dd>
+      }
+      @if (current.component) {
+        <dt>Component</dt>
+        <dd>{{ components[current.component] }}</dd>
+      }
+      @if (current.priority) {
+        <dt>Priority</dt>
+        <dd>{{ priorities[current.priority] }}</dd>
+      }
+      @if (current.proposal; as proposal) {
+        <dt>Proposal of the model</dt>
+        <dd>
+          {{ classificationOf(proposal) }}
+          <br />
+          <span class="origin">
+            {{ proposal.model }} ({{ proposal.provider }}), instructions
+            {{ proposal.promptVersion }}, {{ proposal.createdAt | date: 'medium' }}
+          </span>
+        </dd>
+      }
+    </dl>
+
+    @if (canCorrect() && !isChoosing()) {
+      <div class="actions">
+        @if (current.status === 'FAILED') {
+          <button matButton="filled" type="button" [disabled]="isSaving()" (click)="retry()">
+            Classify again
+          </button>
+        }
+        <button
+          matButton="outlined"
+          type="button"
+          [disabled]="isSaving()"
+          (click)="choose(current)"
+        >
+          {{ current.type ? 'Correct classification' : 'Fill in by hand' }}
+        </button>
+      </div>
+    }
+  }
+
+  @if (isChoosing()) {
+    <form [formRoot]="choiceForm">
+      <div class="selects">
+        <mat-form-field>
+          <mat-label>Type</mat-label>
+          <mat-select [formField]="choiceForm.type">
+            @for (option of types | keyvalue: inOrder; track option.key) {
+              <mat-option [value]="option.key">{{ option.value }}</mat-option>
+            }
+          </mat-select>
+          @for (error of choiceForm.type().errors(); track error.kind) {
+            <mat-error>{{ error.message }}</mat-error>
+          }
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>Component</mat-label>
+          <mat-select [formField]="choiceForm.component">
+            @for (option of components | keyvalue: inOrder; track option.key) {
+              <mat-option [value]="option.key">{{ option.value }}</mat-option>
+            }
+          </mat-select>
+          @for (error of choiceForm.component().errors(); track error.kind) {
+            <mat-error>{{ error.message }}</mat-error>
+          }
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>Priority</mat-label>
+          <mat-select [formField]="choiceForm.priority">
+            @for (option of priorities | keyvalue: inOrder; track option.key) {
+              <mat-option [value]="option.key">{{ option.value }}</mat-option>
+            }
+          </mat-select>
+          @for (error of choiceForm.priority().errors(); track error.kind) {
+            <mat-error>{{ error.message }}</mat-error>
+          }
+        </mat-form-field>
+      </div>
+      <div class="actions">
+        <button matButton="filled" type="submit" [disabled]="isSaving()">
+          Save classification
+        </button>
+        <button matButton type="button" (click)="cancel()">Cancel</button>
+      </div>
+    </form>
+  }
+</section>

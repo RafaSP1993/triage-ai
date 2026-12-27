@@ -2,7 +2,7 @@ import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 
 import { AccountResponse, IncidentResponse } from '../../api/models';
-import { AGENT, ANA, INCIDENT, problem, signIn, TestApp } from '../../../testing/app';
+import { AGENT, ANA, FAILED, INCIDENT, problem, signIn, TestApp } from '../../../testing/app';
 
 const URL = '/api/v1/incidents/incident-1';
 const RESOLUTION = 'How was it solved?';
@@ -29,6 +29,12 @@ describe('IncidentPage', () => {
     app = await TestApp.open('/incidents/incident-1');
     server().expectOne(URL).flush(incident);
     await app.settled();
+    if (incident.source === 'APPLICATION') {
+      server().expectOne(`${URL}/classification`).flush(FAILED);
+      await app.settled();
+    } else {
+      server().expectNone(`${URL}/classification`);
+    }
   }
 
   /** Checks what was sent to the API and answers with the changed incident. */
@@ -89,7 +95,15 @@ describe('IncidentPage', () => {
   });
 
   it('AC-002-12: offers no change on an imported incident', async () => {
-    await open(AGENT, { ...RESOLVED, source: 'KAFKA_JIRA' });
+    await open(AGENT, {
+      ...RESOLVED,
+      source: 'KAFKA_JIRA',
+      type: 'BUG',
+      component: 'KRAFT',
+      priority: 'MAJOR',
+    });
+
+    expect(app.text()).toContain('Bug · KRaft · Major');
 
     expect(app.text()).toContain('Imported incidents cannot be changed.');
     expect(app.text()).not.toContain('Reopen');

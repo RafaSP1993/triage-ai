@@ -6,8 +6,10 @@
   <dl>
     <dt>Status</dt>
     <dd>{{ statuses[details.status] }}</dd>
-    <dt>Classification</dt>
-    <dd>{{ classificationOf(details) }}</dd>
+    @if (details.source === 'KAFKA_JIRA') {
+      <dt>Classification</dt>
+      <dd>{{ classificationOf(details) }}</dd>
+    }
     <dt>Source</dt>
     <dd>
       {{ sources[details.source] }}
@@ -30,6 +32,10 @@
       <dd>{{ details.resolvedAt | date: 'medium' }}</dd>
     }
   </dl>
+
+  @if (details.source === 'APPLICATION') {
+    <app-incident-classification [incidentId]="details.id" [canCorrect]="auth.handlesIncidents()" />
+  }
 
   <section aria-labelledby="description">
     <h2 id="description">Description</h2>

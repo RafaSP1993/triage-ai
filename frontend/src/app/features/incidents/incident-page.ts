@@ -8,12 +8,13 @@ import { getIncident } from '../../api/functions';
 import { AuthStore } from '../../core/auth/auth-store';
 import { LoadFailure } from '../../shared/load-failure';
 import { classificationOf, SOURCES, STATUSES } from './catalogue';
+import { IncidentClassification } from './incident-classification';
 import { canEdit } from './incident-rules';
 import { IncidentWork } from './incident-work';
 
 @Component({
   selector: 'app-incident-page',
-  imports: [DatePipe, IncidentWork, LoadFailure, MatButton, RouterLink],
+  imports: [DatePipe, IncidentClassification, IncidentWork, LoadFailure, MatButton, RouterLink],
   templateUrl: './incident-page.html',
   styleUrl: './incident-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
