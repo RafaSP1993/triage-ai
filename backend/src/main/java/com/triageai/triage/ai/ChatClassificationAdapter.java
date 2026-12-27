@@ -15,9 +15,9 @@ import com.triageai.incident.IncidentPriority;
 import com.triageai.incident.IncidentText;
 import com.triageai.incident.IncidentType;
 import com.triageai.triage.ClassificationPort;
-import com.triageai.triage.KafkaImportCommand;
 import com.triageai.triage.ModelFailureException;
 import com.triageai.triage.ModelFailureException.Kind;
+import com.triageai.triage.Profiles;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
@@ -56,7 +56,7 @@ import tools.jackson.databind.json.JsonMapper;
  * DeepSeek accepts no schema apart, so it goes at the end of the instructions.
  */
 @Component
-@Profile("!" + KafkaImportCommand.PROFILE)
+@Profile(Profiles.CLASSIFIES)
 class ChatClassificationAdapter implements ClassificationPort {
 
   /** A change in the text of the file needs a new version of it. */
@@ -126,16 +126,8 @@ class ChatClassificationAdapter implements ClassificationPort {
     return "<incident>\nTitle: "
         + withoutMarks(incident.title())
         + "\n\nDescription:\n"
-        + withoutMarks(start(incident.description()))
+        + withoutMarks(incident.startOfDescription(MAX_DESCRIPTION))
         + "\n</incident>";
-  }
-
-  private static String start(String description) {
-    if (description.length() <= MAX_DESCRIPTION) {
-      return description;
-    }
-    boolean splitsCharacter = Character.isHighSurrogate(description.charAt(MAX_DESCRIPTION - 1));
-    return description.substring(0, splitsCharacter ? MAX_DESCRIPTION - 1 : MAX_DESCRIPTION);
   }
 
   /** Repeats, because removing one mark can leave another, as in {@code <inci<incident>dent>}. */

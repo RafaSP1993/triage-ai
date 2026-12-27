@@ -3,8 +3,13 @@ package com.triageai.incident;
 import com.triageai.shared.paging.PageResponse;
 import com.triageai.user.UserService;
 import java.time.Clock;
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.OptimisticLockingFailureException;
@@ -179,6 +184,24 @@ public class IncidentService {
   @Transactional(readOnly = true)
   public IncidentText text(UUID incidentId) {
     return incidents.findText(incidentId).orElseThrow(IncidentNotFoundException::new);
+  }
+
+  /** Returns the text of every incident, for the internal work on them, the newest first. */
+  @Transactional(readOnly = true)
+  public List<IncidentText> texts() {
+    return incidents.findTexts();
+  }
+
+  /**
+   * Returns how each of these incidents was solved, by its id. Leaves out those that do not exist
+   * or are not {@link IncidentStatus#RESOLVED}. Only for AGENT and ADMIN: the caller of this method
+   * checks the role.
+   */
+  @Transactional(readOnly = true)
+  public Map<UUID, ResolvedIncident> resolvedIncidents(Collection<UUID> incidentIds) {
+    return incidents.findByIdInAndStatus(incidentIds, IncidentStatus.RESOLVED).stream()
+        .map(ResolvedIncident::from)
+        .collect(Collectors.toMap(ResolvedIncident::id, Function.identity()));
   }
 
   /**

@@ -11,6 +11,7 @@ import com.triageai.support.Accounts;
 import com.triageai.support.ApiIntegrationTest;
 import com.triageai.support.FakeOllama;
 import com.triageai.support.FakeServer.Answer;
+import com.triageai.support.FakeServer.Request;
 import com.triageai.support.Incidents;
 import java.time.Instant;
 import java.util.List;
@@ -164,9 +165,7 @@ class ClassificationIT {
     UUID id = create(title);
     awaitStatus(id, "FAILED");
 
-    assertThat(ollama.requests())
-        .filteredOn(request -> request.body().contains(title))
-        .hasSize(attempts);
+    assertThat(questionsAbout(title)).hasSize(attempts);
   }
 
   @Test
@@ -199,7 +198,7 @@ class ClassificationIT {
         .extracting(EntityExchangeResult::getStatus)
         .containsExactlyInAnyOrder(HttpStatus.OK, HttpStatus.CONFLICT);
     awaitStatus(id, "COMPLETED");
-    assertThat(ollama.requests()).filteredOn(request -> request.body().contains(title)).hasSize(2);
+    assertThat(questionsAbout(title)).hasSize(2);
   }
 
   @Test
@@ -390,6 +389,14 @@ class ClassificationIT {
       var results = threads.invokeAll(List.of(calls));
       return results.stream().map(result -> result.resultNow()).toList();
     }
+  }
+
+  /** What the chat model was asked. The embedding model reads the same text. */
+  private List<Request> questionsAbout(String title) {
+    return ollama.requests().stream()
+        .filter(request -> request.path().equals("/api/chat"))
+        .filter(request -> request.body().contains(title))
+        .toList();
   }
 
   private void awaitStatus(UUID id, String status) {

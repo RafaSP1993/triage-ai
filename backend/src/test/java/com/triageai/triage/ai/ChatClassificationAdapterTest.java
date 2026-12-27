@@ -286,7 +286,7 @@ class ChatClassificationAdapterTest {
             model.prepareModel();
             assertThat(ollama.paths()).doesNotContain("/api/pull");
 
-            ollama.forgetModel();
+            ollama.forgetModels();
             model.prepareModel();
             assertThat(ollama.paths()).containsOnlyOnce("/api/pull");
           });

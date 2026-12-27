@@ -1,7 +1,7 @@
 package com.triageai.triage.ai;
 
 import com.triageai.shared.config.InvalidConfigurationException;
-import com.triageai.triage.KafkaImportCommand;
+import com.triageai.triage.Profiles;
 import org.springframework.beans.factory.config.BeanFactoryPostProcessor;
 import org.springframework.beans.factory.config.ConfigurableListableBeanFactory;
 import org.springframework.context.EnvironmentAware;
@@ -15,7 +15,7 @@ import org.springframework.util.StringUtils;
  * model: without a key, it either stops with a long technical error or fails much later.
  */
 @Component
-@Profile("!" + KafkaImportCommand.PROFILE)
+@Profile(Profiles.CLASSIFIES)
 class ChatProviderCheck implements BeanFactoryPostProcessor, EnvironmentAware {
 
   private Environment environment;

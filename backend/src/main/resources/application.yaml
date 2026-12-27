@@ -22,8 +22,6 @@ spring:
       moderation: none
     ollama:
       base-url: ${OLLAMA_URL:http://localhost:11434}
-      embedding:
-        model: ${triage.embedding.model}
     # The application repeats failed calls itself, the same way with every provider.
     anthropic:
       api-key: ${ANTHROPIC_API_KEY:}
@@ -55,6 +53,11 @@ triage:
     password: ${ADMIN_PASSWORD:}
   embedding:
     model: ${EMBEDDING_MODEL:qwen3-embedding:0.6b}
+    timeout: 60s
+  similarity:
+    # Measured for that model with "docker compose run --rm evaluate-search".
+    threshold: ${SIMILARITY_THRESHOLD:0.65}
+    retry-delays: 2s, 10s
   chat:
     provider: ${CHAT_PROVIDER:ollama}
     models:
@@ -95,7 +98,7 @@ management:
 spring:
   config:
     activate:
-      on-profile: import | evaluate
+      on-profile: import | evaluate | evaluate-search
 server:
   port: 0
   address: 127.0.0.1
@@ -108,11 +111,11 @@ logging:
     org.springdoc: error
 
 ---
-# The import does not classify, so it needs no provider or key.
+# These two do not classify, so they need no provider or key.
 spring:
   config:
     activate:
-      on-profile: import
+      on-profile: import | evaluate-search
   ai:
     model:
       chat: none

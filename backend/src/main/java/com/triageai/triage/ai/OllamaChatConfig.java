@@ -1,9 +1,7 @@
 package com.triageai.triage.ai;
 
-import java.time.Duration;
 import org.springframework.ai.model.ollama.autoconfigure.OllamaConnectionDetails;
 import org.springframework.ai.ollama.OllamaChatModel;
-import org.springframework.ai.ollama.api.OllamaApi;
 import org.springframework.ai.ollama.api.OllamaChatOptions;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
@@ -11,7 +9,7 @@ import org.springframework.context.annotation.Configuration;
 
 /**
  * The local chat model, instead of the one of Spring AI: that one waits for an answer without a
- * limit and repeats a failed call up to 10 times. Embeddings keep their own connection.
+ * limit and repeats a failed call up to 10 times.
  */
 @Configuration(proxyBeanMethods = false)
 @ConditionalOnProperty(name = "spring.ai.model.chat", havingValue = ChatProperties.OLLAMA)
@@ -23,7 +21,7 @@ class OllamaChatConfig {
   @Bean
   OllamaChatModel ollamaChatModel(OllamaConnectionDetails connection, ChatProperties properties) {
     return OllamaChatModel.builder()
-        .ollamaApi(ollamaApi(connection, properties.ollamaTimeout()))
+        .ollamaApi(RestCalls.ollama(connection, properties.ollamaTimeout()))
         .options(
             OllamaChatOptions.builder()
                 .model(properties.model())
@@ -37,13 +35,7 @@ class OllamaChatConfig {
 
   @Bean
   LocalModel localChatModel(OllamaConnectionDetails connection, ChatProperties properties) {
-    return new LocalModel(ollamaApi(connection, properties.ollamaTimeout()), properties.model());
-  }
-
-  private static OllamaApi ollamaApi(OllamaConnectionDetails connection, Duration timeout) {
-    return OllamaApi.builder()
-        .baseUrl(connection.getBaseUrl())
-        .restClientBuilder(RestCalls.withTimeout(timeout))
-        .build();
+    return new LocalModel(
+        RestCalls.ollama(connection, properties.ollamaTimeout()), properties.model());
   }
 }
