@@ -13,7 +13,7 @@ approved [specification](docs/specs/README.md).
 | [001 Accounts and roles](docs/specs/001-accounts-and-roles/spec.md) | Implemented |
 | [002 Incidents](docs/specs/002-incidents/spec.md) | Implemented |
 | [003 Kafka import](docs/specs/003-kafka-import/spec.md) | Implemented |
-| [004 Classification](docs/specs/004-classification/spec.md) | Specified |
+| [004 Classification](docs/specs/004-classification/spec.md) | Implemented |
 | [005 Similar incidents](docs/specs/005-similar-incidents/spec.md) | Specified |
 | [006 Suggested solution](docs/specs/006-suggested-solution/spec.md) | Specified |
 | [007 Dashboard](docs/specs/007-dashboard/spec.md) | Specified |
@@ -31,7 +31,12 @@ docker compose up
 - Application: <http://localhost:4200>
 - API documentation: <http://localhost:8080/swagger-ui.html>
 
-Both listen only on your own computer. `docker compose down` stops them and keeps the data;
+The first start downloads 5.7 GB: 3.5 of [Ollama](https://ollama.com) and 2.2 of the local model that
+classifies the incidents. The model arrives while the application already works, and new incidents wait
+for it as pending. To start without them, use `docker compose up frontend`: the classification of each
+incident then fails, and an `AGENT` can fill it in by hand.
+
+Both addresses listen only on your own computer. `docker compose down` stops them and keeps the data;
 `docker compose down --volumes` also deletes the data.
 
 ## Configuration
@@ -45,6 +50,10 @@ run `docker compose up` again.
 | `JWT_SECRET` | Signs the sessions: Base64 of at least 32 random bytes, for example from `openssl rand -base64 32` | A random key: everyone logs in again after a restart |
 | `DB_PASSWORD` | Password of the database | A local default; the database has no published port |
 | `IMPORT_LIMIT` | Most incidents that the [import](#import-incidents-from-kafka) loads | 3,000 |
+| `CHAT_PROVIDER` | Who [classifies](#classification): `ollama`, `anthropic`, `openai`, `deepseek` or `mistral` | `ollama`, on your computer and without a key |
+| `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `DEEPSEEK_API_KEY`, `MISTRAL_API_KEY` | Your key, only for the provider that you choose | The application stops, and says why, if the chosen provider has no key |
+| `OLLAMA_CHAT_MODEL`, `ANTHROPIC_CHAT_MODEL`, `OPENAI_CHAT_MODEL`, `DEEPSEEK_CHAT_MODEL`, `MISTRAL_CHAT_MODEL` | Model of each provider | `granite4.2:3b`, `claude-haiku-5-5`, `gpt-6-luna`, `deepseek-flash` and `mistral-small-2603` |
+| `EVALUATION_LIMIT` | How many incidents the [evaluation](#how-good-it-is) classifies | 200 |
 | `EMBEDDING_MODEL` | Local model that prepares incidents for similarity search. Its vectors must have 1,024 dimensions | `qwen3-embedding:0.6b` |
 
 ### The first administrator
@@ -66,11 +75,10 @@ It can run while the application is in use, and again at any time: it updates wh
 duplicates or deletes, and continues where it stopped. At the end it prints how many incidents it
 read, created, updated, left unchanged, skipped and why, and could not import.
 
-- **Download:** the first time, 3.5 GB of [Ollama](https://ollama.com) and 639 MB of the model.
+- **Download:** the first time, 639 MB of the model that prepares them, and Ollama if you never started
+  it.
 - **Time:** reading takes less than a minute. Preparing the incidents for similarity search took
   21 minutes on 4 processor cores without a graphics card, only the first time.
-- **Stop Ollama afterwards:** `docker compose --profile import stop ollama`. To remove everything the
-  import started, use `docker compose --profile import down`.
 
 ### Where the data comes from
 
@@ -85,6 +93,55 @@ cannot be detected, so a few can remain. Each incident links to the original.
 
 Apache Kafka is a trademark of the Apache Software Foundation, which has no relation with this project.
 
+## Classification
+
+A model proposes the type, the component and the priority of each new incident, a moment after it is
+created. Nobody waits for it: the incident is saved at once and shows its classification as pending.
+If the text changes, it is classified again. An `AGENT` can correct the values at any time, and from
+then on no model changes them. The original proposal is kept beside the correction.
+
+If the model fails, the application tries twice more when it makes sense, and then an `AGENT` can ask
+again or fill in the values. It never turns to another provider.
+
+The text of an incident is only data for the model: it travels apart from the instructions, the model
+has no tools, and an answer outside the list of allowed values is rejected.
+
+### With your own key
+
+Keys of Claude (`anthropic`), OpenAI, DeepSeek and Mistral work. Set `CHAT_PROVIDER` and the key of that
+provider. The title and the first 2,000 characters of the description of every new or edited incident
+are then sent to it, and it charges you: between 0.25 and 0.70 USD for every 1,000 incidents with the
+default models, estimated in December 2026. With Ollama, nothing leaves your computer.
+
+Mistral is [measured](#how-good-it-is) with its real service. Claude, OpenAI and DeepSeek are only
+tested against a local server that imitates them. DeepSeek is the only one that cannot be forced to
+choose from the list of allowed values, so more of its answers may be rejected.
+
+The new incidents then need no Ollama: `docker compose up frontend` starts the application without it.
+
+### How good it is
+
+```bash
+docker compose run --rm evaluate
+```
+
+It classifies 200 incidents of Kafka, always the same ones, and compares the answers with the values
+that people chose in Jira. It needs the [import](#import-incidents-from-kafka) first and changes nothing.
+How often each model gave the same value as Jira:
+
+| | `granite4.2:3b`, local | `mistral-small-2603`, with a key | Always the most common value |
+| --- | --- | --- | --- |
+| Type | 74.0% | 70.5% | 62.0% (`BUG`) |
+| Component | 53.5% | 76.0% | 30.0% (`STREAMS`) |
+| Priority | 49.0% | 44.0% | 55.5% (`MAJOR`) |
+| Time for each incident (median) | 5.7 s | 1.1 s | |
+
+Measured on 27 December 2026, the local model on 4 processor cores without a graphics card. All the
+answers were valid. Mistral is clearly better at the component; the differences in type and priority are
+small enough to be chance. The type and the component help. The priority does not: always
+answering "major" would be right more often. Jira is not a perfect reference either: only the first of
+several components counts, and many people leave the priority as Jira proposes it.
+
 ## What it does
 
 - Anyone with an account reports an incident, follows it and edits it while it is open.
@@ -92,15 +149,17 @@ Apache Kafka is a trademark of the Apache Software Foundation, which has no rela
   it was solved. They can also reopen it or correct that text.
 - The list filters by status, type, component, priority, source and words. The filters are part of the
   address, so it can be shared.
+- A model proposes the type, component and priority of each new incident, and an `AGENT` can correct
+  them.
 - Incidents imported from Kafka arrive resolved and classified, and nobody can change them.
 - If two people change the same incident, the second one is told and loses nothing they wrote.
 
 ## Stack
 
 Java 25, Spring Boot 4.2, Spring Security with JWT, Spring Data JPA and Flyway; Angular 22 with
-signals and Angular Material; PostgreSQL 18 with pgvector; Spring AI with a local Ollama model. All
-versions are in [docs/tech-stack.md](docs/tech-stack.md), and the design and its reasons in
-[docs/architecture.md](docs/architecture.md).
+signals and Angular Material; PostgreSQL 18 with pgvector; Spring AI with local Ollama models, or
+Claude, OpenAI, DeepSeek or Mistral with your own key. All versions are in [docs/tech-stack.md](docs/tech-stack.md), and
+the design and its reasons in [docs/architecture.md](docs/architecture.md).
 
 ## Development
 
@@ -128,7 +187,9 @@ the rules of the `main` branch on GitHub.
 
 ## Known limits
 
-- Incidents created in the application have no type, component or priority yet. Spec 004 proposes them.
+- The proposed priority is wrong half of the time, because the text of an incident rarely says how
+  serious it is.
+- Incidents are classified one at a time. Without a graphics card, many created at once wait in line.
 - The import prepares incidents for similarity search, but nothing shows similar ones yet. That is spec
   005.
 - There is no history of changes. An `AGENT` can edit the text of a reporter, and only the date of the

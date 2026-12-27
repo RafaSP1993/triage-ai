@@ -6,11 +6,13 @@ import java.time.Clock;
 import java.util.Optional;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
@@ -27,19 +29,31 @@ public class IncidentService {
 
   private final IncidentRepository incidents;
   private final UserService userService;
+  private final ApplicationEventPublisher events;
   private final Clock clock;
 
-  IncidentService(IncidentRepository incidents, UserService userService, Clock clock) {
+  IncidentService(
+      IncidentRepository incidents,
+      UserService userService,
+      ApplicationEventPublisher events,
+      Clock clock) {
     this.incidents = incidents;
     this.userService = userService;
+    this.events = events;
     this.clock = clock;
   }
 
-  /** Creates an incident with the status {@link IncidentStatus#OPEN}, reported by the caller. */
+  /**
+   * Creates an incident with the status {@link IncidentStatus#OPEN}, reported by the caller.
+   * Publishes {@link IncidentTextChanged}.
+   */
   @Transactional
   public IncidentResponse create(Caller caller, String title, String description) {
-    var incident = new IncidentEntity(caller.accountId(), title, description, clock.instant());
-    return responseFor(caller, incidents.saveAndFlush(incident));
+    IncidentEntity incident =
+        incidents.saveAndFlush(
+            new IncidentEntity(caller.accountId(), title, description, clock.instant()));
+    events.publishEvent(new IncidentTextChanged(incident.getId(), incident.getStatus()));
+    return responseFor(caller, incident);
   }
 
   /**
@@ -73,7 +87,8 @@ public class IncidentService {
 
   /**
    * Changes the title and the description. A USER can only do it while the incident is {@link
-   * IncidentStatus#OPEN}.
+   * IncidentStatus#OPEN}. Publishes {@link IncidentTextChanged} if the text is different, and the
+   * answer already shows what its listeners changed.
    *
    * @param version the version that the change is based on
    * @throws IncidentNotFoundException if it does not exist or the caller may not see it
@@ -90,8 +105,14 @@ public class IncidentService {
       throw new IncidentNotOpenException();
     }
     requireVersion(incident, version);
+    boolean sameText = incident.hasText(title, description);
     incident.edit(title, description, clock.instant());
-    return responseFor(caller, incidents.saveAndFlush(incident));
+    incidents.saveAndFlush(incident);
+    if (sameText) {
+      return responseFor(caller, incident);
+    }
+    events.publishEvent(new IncidentTextChanged(incidentId, incident.getStatus()));
+    return responseFor(caller, visibleIncident(caller, incidentId));
   }
 
   /**
@@ -147,6 +168,43 @@ public class IncidentService {
     }
     incident.correctResolution(resolution, clock.instant());
     return responseFor(caller, incidents.saveAndFlush(incident));
+  }
+
+  /**
+   * Returns the text of an incident, for the internal work on it. The caller is not a person, so
+   * nothing is checked.
+   *
+   * @throws IncidentNotFoundException if it does not exist
+   */
+  @Transactional(readOnly = true)
+  public IncidentText text(UUID incidentId) {
+    return incidents.findText(incidentId).orElseThrow(IncidentNotFoundException::new);
+  }
+
+  /**
+   * Makes every other change of the incident wait until the end of the current transaction.
+   *
+   * @throws IncidentNotFoundException if it does not exist
+   */
+  @Transactional(propagation = Propagation.MANDATORY)
+  public void lock(UUID incidentId) {
+    incidents.lock(incidentId).orElseThrow(IncidentNotFoundException::new);
+  }
+
+  /**
+   * Sets the current type, component and priority of an incident of the application. This is not an
+   * edit: the version and the date of the last update stay, so nobody who is editing gets a
+   * conflict.
+   */
+  @Transactional
+  public void classify(UUID incidentId, IncidentClassification values) {
+    incidents.setClassification(incidentId, values.type(), values.component(), values.priority());
+  }
+
+  /** Leaves an incident of the application without type, component and priority. Not an edit. */
+  @Transactional
+  public void clearClassification(UUID incidentId) {
+    incidents.setClassification(incidentId, null, null, null);
   }
 
   private static void requireChangeable(IncidentEntity incident) {

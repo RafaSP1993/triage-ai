@@ -1,6 +1,7 @@
 package com.triageai.incident;
 
 import java.util.List;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -36,5 +37,27 @@ public class ImportedIncidentService {
   @Transactional(readOnly = true)
   public List<IncidentText> importedTexts() {
     return incidents.findImportedTexts();
+  }
+
+  /**
+   * Returns imported incidents with the values of Jira, to compare them with those of a model. The
+   * order looks random but is always the same, so two calls return the same incidents.
+   *
+   * @param reserved how many of the first ones to leave out
+   * @param limit how many to return at most
+   */
+  @Transactional(readOnly = true)
+  public List<ClassifiedText> sample(int reserved, int limit) {
+    return incidents.findImportedShuffled(PageRequest.ofSize(reserved + limit)).stream()
+        .skip(reserved)
+        .map(ImportedIncidentService::classifiedText)
+        .toList();
+  }
+
+  private static ClassifiedText classifiedText(IncidentEntity incident) {
+    return new ClassifiedText(
+        new IncidentText(incident.getId(), incident.getTitle(), incident.getDescription()),
+        new IncidentClassification(
+            incident.getType(), incident.getComponent(), incident.getPriority()));
   }
 }

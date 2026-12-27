@@ -7,7 +7,13 @@ import { MatFormFieldHarness } from '@angular/material/form-field/testing';
 import { MatInputHarness } from '@angular/material/input/testing';
 import { Router } from '@angular/router';
 
-import { AccountResponse, IncidentResponse, LoginResponse, Problem } from '../app/api/models';
+import {
+  AccountResponse,
+  ClassificationResponse,
+  IncidentResponse,
+  LoginResponse,
+  Problem,
+} from '../app/api/models';
 import { App } from '../app/app';
 import { appConfig } from '../app/app.config';
 
@@ -42,6 +48,15 @@ export const INCIDENT: IncidentResponse = {
   jiraKey: null,
   jiraUrl: null,
   version: 3,
+};
+
+export const FAILED: ClassificationResponse = {
+  status: 'FAILED',
+  type: null,
+  component: null,
+  priority: null,
+  proposal: null,
+  version: 1,
 };
 
 export function sessionOf(account: AccountResponse, minutesLeft = 60): LoginResponse {

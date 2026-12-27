@@ -10,9 +10,12 @@ Agents lose time sorting new incidents by hand. The system proposes type, compon
 
 - A new incident is saved at once and shows its classification as pending. The result appears later without blocking anyone.
 - The three values always come from the catalogue. An answer with any other value is a failure, never a guess.
+- The status is `PENDING`, `COMPLETED`, `FAILED` or `CORRECTED`. While it is `PENDING` or `FAILED` the incident has no type, component or priority.
 - If it fails, AGENT and ADMIN can retry it or fill in the values by hand.
-- AGENT and ADMIN can correct any value. The original proposal is kept to measure how often the model is right.
-- Editing the title or description of an unresolved incident classifies it again, unless an agent has already corrected it.
+- AGENT and ADMIN can correct any value. The original proposal is kept to measure how often the model is right. A correction gives the three values at once and needs no finished proposal; an answer that arrives after it is discarded.
+- Editing the title or description of an unresolved incident classifies it again, unless an agent has already corrected it. Saving the same text again changes nothing.
+- An automatic classification is not an edit: it does not change the date of the last update, and nobody who is editing the incident gets a conflict because of it.
+- Incidents created before this feature, except the imported ones, are classified when the application first starts with it.
 - The reporter sees the current classification of their own incidents, but cannot change it.
 - Each result records the provider, model and prompt version.
 
@@ -45,6 +48,9 @@ Agents lose time sorting new incidents by hand. The system proposes type, compon
 | Text longer than the model limit | Shortened before sending; the stored text does not change |
 | Two retries at once | Only one runs |
 | Retry on a completed or corrected classification | `409` |
+| Two people correct at once, or the model answers while an agent corrects | The second save gets `409` and sees the current values, without losing its own |
+| Text edited while pending, on an incident that was resolved meanwhile | Classified again, because the answer would belong to the old text |
+| Classification of an imported incident | `404`: its values come from Jira and have no proposal |
 | Text in a language other than English | Classified the same way, with no quality promise |
 
 ## Out of scope

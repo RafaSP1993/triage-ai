@@ -8,6 +8,8 @@ import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.lenient;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 
 import com.triageai.user.AccountResponse;
 import com.triageai.user.Role;
@@ -26,6 +28,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.test.util.ReflectionTestUtils;
 
@@ -41,12 +44,13 @@ class IncidentServiceTest {
 
   @Mock private IncidentRepository incidents;
   @Mock private UserService userService;
+  @Mock private ApplicationEventPublisher events;
 
   private IncidentService service;
 
   @BeforeEach
   void setUp() {
-    service = new IncidentService(incidents, userService, Clock.fixed(NOW, ZoneOffset.UTC));
+    service = new IncidentService(incidents, userService, events, Clock.fixed(NOW, ZoneOffset.UTC));
     lenient().when(incidents.saveAndFlush(any())).thenAnswer(call -> call.getArgument(0));
     lenient()
         .when(userService.getAccount(REPORTER.accountId()))
@@ -190,6 +194,25 @@ class IncidentServiceTest {
         .isThrownBy(() -> service.getIncident(stranger, ID));
     assertThatExceptionOfType(IncidentNotFoundException.class)
         .isThrownBy(() -> service.update(stranger, ID, "New", "New", VERSION));
+  }
+
+  @Test
+  void aNewTextIsPublished() {
+    stored(IN_PROGRESS);
+
+    service.update(AGENT, ID, "Title", "New text", VERSION);
+
+    verify(events).publishEvent(new IncidentTextChanged(ID, IN_PROGRESS));
+  }
+
+  @Test
+  void theSameTextIsNotPublished() {
+    stored(OPEN);
+
+    service.update(AGENT, ID, "Title", "Text", VERSION);
+    service.changeStatus(AGENT, ID, RESOLVED, "Fixed", VERSION);
+
+    verifyNoInteractions(events);
   }
 
   private IncidentEntity stored(IncidentStatus status) {

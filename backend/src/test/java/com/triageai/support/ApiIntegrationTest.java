@@ -8,10 +8,13 @@ import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTe
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 
-/** The whole application on a real port and a real database. All tests share one context. */
+/**
+ * The whole application on a real port and a real database, with a server that stands in for the
+ * local models. All tests share one context.
+ */
 @Target(ElementType.TYPE)
 @Retention(RetentionPolicy.RUNTIME)
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureRestTestClient
-@Import(PostgresContainer.class)
+@Import({PostgresContainer.class, LocalModels.class})
 public @interface ApiIntegrationTest {}

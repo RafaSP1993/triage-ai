@@ -1,5 +1,6 @@
 package com.triageai;
 
+import com.triageai.triage.EvaluationCommand;
 import com.triageai.triage.KafkaImportCommand;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -10,9 +11,13 @@ import org.springframework.core.env.Profiles;
 @ConfigurationPropertiesScan
 public class TriageAiApplication {
 
+  /** With one of these, the application does its work and ends. */
+  private static final Profiles ONE_COMMAND =
+      Profiles.of(KafkaImportCommand.PROFILE, EvaluationCommand.PROFILE);
+
   public static void main(String[] args) {
     var context = SpringApplication.run(TriageAiApplication.class, args);
-    if (context.getEnvironment().acceptsProfiles(Profiles.of(KafkaImportCommand.PROFILE))) {
+    if (context.getEnvironment().acceptsProfiles(ONE_COMMAND)) {
       System.exit(SpringApplication.exit(context));
     }
   }

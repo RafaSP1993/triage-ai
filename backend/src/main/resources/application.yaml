@@ -10,14 +10,35 @@ spring:
       hibernate.jdbc.time_zone: UTC
   ai:
     model:
-      # Only embeddings, until classification arrives.
+      # Similarity search always uses the local model.
       embedding: ollama
-      chat: none
+      chat: ${triage.chat.provider}
+      # What the modules of the providers also offer and nobody uses.
       decision: none
+      embedding.text: none
+      image: none
+      audio.speech: none
+      audio.transcription: none
+      moderation: none
     ollama:
       base-url: ${OLLAMA_URL:http://localhost:11434}
       embedding:
         model: ${triage.embedding.model}
+    # The application repeats failed calls itself, the same way with every provider.
+    anthropic:
+      api-key: ${ANTHROPIC_API_KEY:}
+      timeout: 30s
+      max-retries: 0
+      chat:
+        model: ${triage.chat.models.anthropic}
+        max-tokens: 2048
+    openai:
+      api-key: ${OPENAI_API_KEY:}
+      timeout: 30s
+      max-retries: 0
+      chat:
+        model: ${triage.chat.models.openai}
+        reasoning-effort: none
 
 springdoc:
   default-produces-media-type: application/json
@@ -34,8 +55,29 @@ triage:
     password: ${ADMIN_PASSWORD:}
   embedding:
     model: ${EMBEDDING_MODEL:qwen3-embedding:0.6b}
+  chat:
+    provider: ${CHAT_PROVIDER:ollama}
+    models:
+      ollama: ${OLLAMA_CHAT_MODEL:granite4.2:3b}
+      anthropic: ${ANTHROPIC_CHAT_MODEL:claude-haiku-5-5}
+      openai: ${OPENAI_CHAT_MODEL:gpt-6-luna}
+      deepseek: ${DEEPSEEK_CHAT_MODEL:deepseek-flash}
+      mistral: ${MISTRAL_CHAT_MODEL:mistral-small-2603}
+    ollama-timeout: 120s
+    deepseek:
+      base-url: https://api.deepseek.com
+      api-key: ${DEEPSEEK_API_KEY:}
+      timeout: 30s
+    mistral:
+      base-url: https://api.mistral.ai
+      api-key: ${MISTRAL_API_KEY:}
+      timeout: 30s
+  classification:
+    retry-delays: 2s, 10s
   import:
     limit: ${IMPORT_LIMIT:3000}
+  evaluation:
+    limit: ${EVALUATION_LIMIT:200}
 
 management:
   endpoints:
@@ -48,12 +90,12 @@ management:
         enabled: true
 
 ---
-# The import command. The security rules need a web server, so it listens where nobody can call it:
-# a random port that only its own container sees. It ends when the work is done.
+# The commands to import and to evaluate. The security rules need a web server, so it listens where
+# nobody can call it: a random port that only its own container sees. They end when the work is done.
 spring:
   config:
     activate:
-      on-profile: import
+      on-profile: import | evaluate
 server:
   port: 0
   address: 127.0.0.1
@@ -64,3 +106,13 @@ logging:
     com.triageai: info
     com.triageai.shared.security: error
     org.springdoc: error
+
+---
+# The import does not classify, so it needs no provider or key.
+spring:
+  config:
+    activate:
+      on-profile: import
+  ai:
+    model:
+      chat: none

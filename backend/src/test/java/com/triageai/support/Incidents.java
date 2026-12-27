@@ -39,7 +39,7 @@ public final class Incidents {
     return id;
   }
 
-  /** Fills in the classification, which people cannot do yet. */
+  /** Fills in the classification without going through its rules. */
   public void classify(UUID id, String type, String component, String priority) {
     jdbc.sql(
             """

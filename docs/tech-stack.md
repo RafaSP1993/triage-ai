@@ -27,9 +27,11 @@ PostgreSQL 19 exists, but Flyway 12.11.0, managed by Spring Boot, asks for an up
 | Use | Provider | Model |
 | --- | --- | --- |
 | Embeddings | Ollama, always | `qwen3-embedding:0.6b`, 1,024 dimensions |
-| Chat, default | Ollama | To be decided |
-| Chat, optional | Anthropic, with `ANTHROPIC_API_KEY` | To be decided |
-| Chat, optional | OpenAI, with `OPENAI_API_KEY` | To be decided |
+| Chat, default | Ollama | `granite4.2:3b` |
+| Chat, optional | Anthropic, with `ANTHROPIC_API_KEY` | `claude-haiku-5-5` |
+| Chat, optional | OpenAI, with `OPENAI_API_KEY` | `gpt-6-luna` |
+| Chat, optional | DeepSeek, with `DEEPSEEK_API_KEY` | `deepseek-flash` |
+| Chat, optional | Mistral, with `MISTRAL_API_KEY` | `mistral-small-2603` |
 
 Provider and model names are configuration, never constants in the code. Set the model explicitly:
 the defaults in Spring AI are older models.
@@ -44,6 +46,7 @@ the defaults in Spring AI are older models.
 | `spring-boot-starter-flyway`, `flyway-database-postgresql` | Managed | Migrations |
 | `spring-ai-starter-model-ollama` | Spring AI BOM | Local chat and embeddings |
 | `spring-ai-starter-model-anthropic`, `spring-ai-starter-model-openai` | Spring AI BOM | Optional chat providers |
+| `spring-ai-deepseek`, `spring-ai-mistral-ai` | Spring AI BOM | Optional chat providers, without the starter because it sets no time limit |
 | `org.eclipse.jgit` | 8.0.0.202612020050-r | Reads the commit messages of Kafka |
 | `springdoc-openapi-starter-webmvc-ui` | 3.3.1 | OpenAPI and Swagger UI |
 | `org.bouncycastle:bcprov-jdk18on` | 1.87 | Required by Spring Security's Argon2 encoder |
