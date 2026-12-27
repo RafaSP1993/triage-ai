@@ -281,6 +281,125 @@
         "tags" : [ "Incidents" ]
       }
     },
+    "/api/v1/incidents/{id}/classification" : {
+      "get" : {
+        "operationId" : "getClassification",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ClassificationResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Any error, as Problem Details"
+          }
+        },
+        "tags" : [ "Classification" ]
+      },
+      "put" : {
+        "operationId" : "correctClassification",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CorrectClassificationRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ClassificationResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Any error, as Problem Details"
+          }
+        },
+        "tags" : [ "Classification" ]
+      }
+    },
+    "/api/v1/incidents/{id}/classification/retry" : {
+      "post" : {
+        "operationId" : "retryClassification",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ClassificationResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Any error, as Problem Details"
+          }
+        },
+        "tags" : [ "Classification" ]
+      }
+    },
     "/api/v1/incidents/{id}/resolution" : {
       "put" : {
         "operationId" : "correctResolution",
@@ -589,6 +708,72 @@
           }
         },
         "required" : [ "status", "version" ]
+      },
+      "ClassificationResponse" : {
+        "type" : "object",
+        "properties" : {
+          "component" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/IncidentComponent"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "priority" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/IncidentPriority"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "proposal" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/ProposalResponse"
+            }, {
+              "type" : "null"
+            } ],
+            "description" : "Only for AGENT and ADMIN, and once the model has given a valid answer"
+          },
+          "status" : {
+            "$ref" : "#/components/schemas/ClassificationStatus"
+          },
+          "type" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/IncidentType"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Send it back with a correction, to detect a change made meanwhile"
+          }
+        },
+        "required" : [ "component", "priority", "proposal", "status", "type", "version" ]
+      },
+      "ClassificationStatus" : {
+        "type" : "string",
+        "enum" : [ "PENDING", "COMPLETED", "FAILED", "CORRECTED" ]
+      },
+      "CorrectClassificationRequest" : {
+        "type" : "object",
+        "properties" : {
+          "component" : {
+            "$ref" : "#/components/schemas/IncidentComponent"
+          },
+          "priority" : {
+            "$ref" : "#/components/schemas/IncidentPriority"
+          },
+          "type" : {
+            "$ref" : "#/components/schemas/IncidentType"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "component", "priority", "type", "version" ]
       },
       "CorrectResolutionRequest" : {
         "type" : "object",
@@ -904,6 +1089,34 @@
           }
         },
         "required" : [ "code", "detail", "status", "title" ]
+      },
+      "ProposalResponse" : {
+        "type" : "object",
+        "properties" : {
+          "component" : {
+            "$ref" : "#/components/schemas/IncidentComponent"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "model" : {
+            "type" : "string"
+          },
+          "priority" : {
+            "$ref" : "#/components/schemas/IncidentPriority"
+          },
+          "promptVersion" : {
+            "type" : "string"
+          },
+          "provider" : {
+            "type" : "string"
+          },
+          "type" : {
+            "$ref" : "#/components/schemas/IncidentType"
+          }
+        },
+        "required" : [ "component", "createdAt", "model", "priority", "promptVersion", "provider", "type" ]
       },
       "Role" : {
         "type" : "string",
