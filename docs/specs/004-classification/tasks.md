@@ -36,7 +36,7 @@ Each task leaves the build green and includes its tests. Each one is at least on
 ## More providers
 
 - [x] T16: DeepSeek and Mistral with the key of the owner: variables, check at startup, time limit, schema and kinds of failure. (AC-000-09, AC-004-03, AC-004-04)
-- [ ] T17: Evaluation of `mistral-small-2603` with the same 200 incidents, run with the key of the owner, who chose it over Claude Haiku 5.5. Result in the README. (AC-004-11)
+- [x] T17: Evaluation of `mistral-small-2603` with the same 200 incidents, run with the key of the owner, who chose it over Claude Haiku 5.5. Result in the README. (AC-004-11)
 
 ## Closing
 

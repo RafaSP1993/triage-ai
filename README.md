@@ -113,7 +113,8 @@ provider. The title and the first 2,000 characters of the description of every n
 are then sent to it, and it charges you: between 0.25 and 0.70 USD for every 1,000 incidents with the
 default models, estimated in December 2026. With Ollama, nothing leaves your computer.
 
-The four are tested against a local server that imitates them, not against the real ones. DeepSeek is
+Mistral is [measured](#how-good-it-is) with its real service. Claude, OpenAI and DeepSeek are only
+tested against a local server that imitates them. DeepSeek is
 the only one that cannot be forced to choose from the list of allowed values, so more of its answers may
 be rejected.
 
@@ -127,16 +128,18 @@ docker compose run --rm evaluate
 
 It classifies 200 incidents of Kafka, always the same ones, and compares the answers with the values
 that people chose in Jira. It needs the [import](#import-incidents-from-kafka) first and changes nothing.
-With `granite4.2:3b`:
+How often each model gave the same value as Jira:
 
-| | Same value as Jira | Always the most common value |
-| --- | --- | --- |
-| Type | 74.0% | 62.0% (`BUG`) |
-| Component | 53.5% | 30.0% (`STREAMS`) |
-| Priority | 49.0% | 55.5% (`MAJOR`) |
+| | `granite4.2:3b`, local | `mistral-small-2603`, with a key | Always the most common value |
+| --- | --- | --- | --- |
+| Type | 74.0% | 70.5% | 62.0% (`BUG`) |
+| Component | 53.5% | 76.0% | 30.0% (`STREAMS`) |
+| Priority | 49.0% | 44.0% | 55.5% (`MAJOR`) |
+| Time for each incident (median) | 5.7 s | 1.1 s | |
 
-Measured on 27 December 2026. All the answers were valid, and each one took 5.7 seconds (median) on 4
-processor cores without a graphics card. The type and the component help. The priority does not: always
+Measured on 27 December 2026, the local model on 4 processor cores without a graphics card. All the
+answers were valid. Mistral is clearly better at the component; the differences in type and priority are
+small enough to be chance. The type and the component help. The priority does not: always
 answering "major" would be right more often. Jira is not a perfect reference either: only the first of
 several components counts, and many people leave the priority as Jira proposes it.
 
