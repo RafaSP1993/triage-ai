@@ -13,7 +13,7 @@ The owner approved these recommendations on 27 December 2026.
 | 2 | Does `docker compose up` start Ollama? | Yes. The application does not wait for it: it opens as soon as it is ready, and incidents stay pending until the model is downloaded | Classification is the point of the project, and someone who clones it should see it without another command | Keep it apart, with `docker compose --profile ai up`. The first start downloads 3.5 GB less, but every incident shows a failed classification until the reader finds that command |
 | 3 | Which models are the default for people with their own key? | `claude-haiku-5-5` and `gpt-6-luna` | They are the small models of each provider. Both cost [0.10 USD per million input tokens and 0.50 per million output](#cost-with-a-key), and both accept a fixed list of values | A larger model, by changing one variable |
 
-Later that day the owner asked to accept keys of DeepSeek and Mistral too, and to measure Claude Haiku 5.5. The [providers](#deepseek-and-mistral) have their own section.
+Later that day the owner asked to accept keys of DeepSeek and Mistral too, and to measure one hosted model: Mistral. The [providers](#deepseek-and-mistral) have their own section.
 
 ### Changes to the spec
 
