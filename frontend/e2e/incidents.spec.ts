@@ -22,7 +22,7 @@ async function createAgent(page: Page, request: APIRequestContext): Promise<stri
   return email;
 }
 
-test('AC-002-01, AC-002-05, AC-002-08, AC-000-07: from the report to the resolution', async ({
+test('AC-002-01, AC-002-05, AC-002-08, AC-004-06, AC-000-07: from the report to the resolution', async ({
   page,
   browser,
   request,
@@ -69,6 +69,24 @@ test('AC-002-01, AC-002-05, AC-002-08, AC-000-07: from the report to the resolut
 
   await agentPage.getByRole('link', { name: title }).click();
   await expect(agentPage.getByText(reporterEmail)).toBeVisible();
+
+  // No model runs here, so the classification fails and the agent does it by hand.
+  await expect(agentPage.getByText('The automatic classification failed.')).toBeVisible({
+    timeout: 60_000,
+  });
+  await agentPage.getByRole('button', { name: 'Fill in by hand' }).click();
+  await expect(agentPage.getByRole('combobox', { name: 'Type' })).toBeFocused();
+  for (const [label, option] of [
+    ['Type', 'Bug'],
+    ['Component', 'Clients'],
+    ['Priority', 'Minor'],
+  ]) {
+    await agentPage.getByRole('combobox', { name: label }).click();
+    await agentPage.getByRole('option', { name: option }).click();
+  }
+  await agentPage.getByRole('button', { name: 'Save classification' }).click();
+  await expect(agentPage.getByText('The classification is saved.')).toBeVisible();
+
   await agentPage.getByRole('button', { name: 'Resolve' }).click();
   await expect(agentPage.getByLabel('How was it solved?')).toBeFocused();
   await agentPage.keyboard.type('Increase the poll interval.');
@@ -78,5 +96,6 @@ test('AC-002-01, AC-002-05, AC-002-08, AC-000-07: from the report to the resolut
 
   await page.goto(incidentUrl);
   await expect(page.getByText('Increase the poll interval.')).toBeVisible();
+  await expect(page.getByText('Classified by an agent.')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Edit' })).toBeHidden();
 });

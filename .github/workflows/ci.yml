@@ -51,8 +51,9 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
-      # A clean checkout with no .env, as a visitor would have after cloning.
-      - run: docker compose up --build --detach --wait
+      # A clean checkout with no .env, as a visitor would have after cloning. Only without Ollama,
+      # which "frontend" does not need: no test calls a real model.
+      - run: docker compose up --build --detach --wait frontend
       - uses: actions/setup-node@v7
         with:
           node-version: 26.15.1
@@ -67,7 +68,7 @@ jobs:
         working-directory: frontend
       # As the README explains: set the variables and start again.
       - name: Create the first ADMIN
-        run: docker compose up --detach --wait
+        run: docker compose up --detach --wait frontend
         env: &admin
           ADMIN_EMAIL: admin@example.com
           ADMIN_PASSWORD: only-for-this-ci-run

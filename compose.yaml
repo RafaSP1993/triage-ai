@@ -1,5 +1,15 @@
 name: triage-ai
 
+# The model that classifies, the same for the application and for its evaluation.
+x-chat: &chat
+  OLLAMA_URL: http://ollama:11434
+  CHAT_PROVIDER: ${CHAT_PROVIDER:-ollama}
+  OLLAMA_CHAT_MODEL: ${OLLAMA_CHAT_MODEL:-granite4.2:3b}
+  ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+  ANTHROPIC_CHAT_MODEL: ${ANTHROPIC_CHAT_MODEL:-claude-haiku-5-5}
+  OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+  OPENAI_CHAT_MODEL: ${OPENAI_CHAT_MODEL:-gpt-6-luna}
+
 services:
   db:
     image: pgvector/pgvector:1.0.0-pg18
@@ -20,12 +30,14 @@ services:
     build: backend
     image: triage-ai-backend
     environment:
+      <<: *chat
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/triage
       SPRING_DATASOURCE_USERNAME: triage
       SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-triage-local-only}
       JWT_SECRET: ${JWT_SECRET:-}
       ADMIN_EMAIL: ${ADMIN_EMAIL:-}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+    # Not Ollama: the application works without a model, and incidents wait for it.
     depends_on:
       db:
         condition: service_healthy
@@ -46,8 +58,8 @@ services:
       start_period: 60s
       retries: 10
 
-  # "docker compose run --rm import" loads the incidents of Kafka and ends. The profile keeps this
-  # service and the next one out of "docker compose up".
+  # "docker compose run --rm import" loads the incidents of Kafka and ends. The profile keeps it
+  # out of "docker compose up".
   import:
     profiles: [import]
     build: backend
@@ -68,8 +80,26 @@ services:
       ollama:
         condition: service_healthy
 
+  # "docker compose run --rm evaluate" measures the model that classifies and ends.
+  evaluate:
+    profiles: [evaluate]
+    build: backend
+    image: triage-ai-backend
+    environment:
+      <<: *chat
+      SPRING_PROFILES_ACTIVE: evaluate
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/triage
+      SPRING_DATASOURCE_USERNAME: triage
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-triage-local-only}
+      EVALUATION_LIMIT: ${EVALUATION_LIMIT:-200}
+    depends_on:
+      db:
+        condition: service_healthy
+      ollama:
+        condition: service_healthy
+
+  # The local models. The application downloads each one the first time that it needs it.
   ollama:
-    profiles: [import]
     image: ollama/ollama:0.40.26
     volumes:
       - ollama-data:/root/.ollama
