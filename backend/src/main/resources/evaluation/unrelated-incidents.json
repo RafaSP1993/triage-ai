@@ -1,0 +1,162 @@
+[
+  {
+    "title": "Printer on the third floor does not print",
+    "description": "Since Monday the office printer shows a paper jam, but there is no paper inside. We restarted it twice and it still refuses every job."
+  },
+  {
+    "title": "Password reset email never arrives",
+    "description": "I asked for a new password four times this morning. The page says that the email was sent, but it is not in the inbox or the spam folder."
+  },
+  {
+    "title": "Checkout page charges twice",
+    "description": "A customer paid with a credit card, the page showed an error, they pressed Pay again and now both charges appear on their statement."
+  },
+  {
+    "title": "VPN disconnects every ten minutes",
+    "description": "Working from home, the VPN client drops the connection every ten minutes and asks for the second factor again. Colleagues have the same problem."
+  },
+  {
+    "title": "Invoice PDF shows the wrong VAT",
+    "description": "Invoices for customers in Portugal apply 21% instead of 23%. The total on the screen is right, only the PDF is wrong."
+  },
+  {
+    "title": "Mobile app crashes when opening the camera",
+    "description": "On Android 15 the app closes as soon as I tap the button to take a photo of the receipt. On iPhone it works well."
+  },
+  {
+    "title": "Laptop battery lasts less than an hour",
+    "description": "The laptop is two years old and the battery goes from 100% to 10% in fifty minutes, even with the screen dimmed and no programs open."
+  },
+  {
+    "title": "Calendar invitations show the wrong time zone",
+    "description": "Meetings created by the Mexico office appear one hour later in the calendar of Madrid since the clocks changed last weekend."
+  },
+  {
+    "title": "Search in the online shop ignores accents",
+    "description": "Looking for \"cafe\" does not find \"café\". Customers think that the product is out of stock and leave the shop."
+  },
+  {
+    "title": "New employee cannot open the shared drive",
+    "description": "A person who joined on Monday sees an access denied message in the finance folder. Their manager already approved the permission."
+  },
+  {
+    "title": "Photos upload upside down",
+    "description": "Pictures taken with the phone in portrait mode appear rotated in the profile page, although the preview is right before uploading."
+  },
+  {
+    "title": "Air conditioning in the server room is noisy",
+    "description": "The unit next to the second rack started to make a grinding noise yesterday. Temperature is still normal, but it is getting louder."
+  },
+  {
+    "title": "Discount code can be used many times",
+    "description": "The code WELCOME10 should work once per customer, but the same account used it in seven orders during the weekend."
+  },
+  {
+    "title": "Dark mode makes the text unreadable",
+    "description": "In dark mode the labels of the form are dark grey on black. I have to select the text to be able to read it."
+  },
+  {
+    "title": "Payroll export misses the last employee",
+    "description": "The file sent to the bank has 211 lines and we have 212 employees. The last one in alphabetical order is always missing."
+  },
+  {
+    "title": "Video calls have no sound in Firefox",
+    "description": "When I join a call from Firefox nobody hears me. The browser says that the microphone is in use. In Chrome there is no problem."
+  },
+  {
+    "title": "Delivery address is not saved",
+    "description": "After changing the address in my account and pressing Save, the old one comes back when the page is loaded again."
+  },
+  {
+    "title": "Elevator display shows the wrong floor",
+    "description": "The display of the left elevator shows one floor less than the real one since the maintenance visit of last week."
+  },
+  {
+    "title": "Newsletter was sent to people who unsubscribed",
+    "description": "At least twenty customers complained that they got the December newsletter after they had unsubscribed in the autumn."
+  },
+  {
+    "title": "Report of monthly sales takes five minutes",
+    "description": "Opening the sales report for the whole year takes more than five minutes and sometimes the browser shows a timeout page."
+  },
+  {
+    "title": "Database backup failed last night",
+    "description": "The nightly backup of the PostgreSQL database stopped with no space left on device. The disk has 2 GB free and the backup needs 40."
+  },
+  {
+    "title": "Memory of the web server grows until it stops",
+    "description": "The Node.js process of the web shop uses 200 MB when it starts and 4 GB two days later. Then the system kills it and it starts again."
+  },
+  {
+    "title": "Kubernetes pod restarts in a loop",
+    "description": "After the last deployment the pod of the payments service stays in CrashLoopBackOff. The log ends with a missing environment variable."
+  },
+  {
+    "title": "SSL certificate of the website expired",
+    "description": "Browsers show a security warning when opening the company website since midnight. The certificate was not renewed automatically."
+  },
+  {
+    "title": "Login with Google returns error 400",
+    "description": "Signing in with a Google account shows redirect_uri_mismatch since we moved the application to the new domain."
+  },
+  {
+    "title": "Docker image is too big",
+    "description": "The image of the reporting service is 2.8 GB, because it includes the compiler and the test data. The deployment takes ten minutes."
+  },
+  {
+    "title": "Unit tests fail only on Windows",
+    "description": "Two tests that compare file paths fail on Windows because of the backslashes. They pass on Linux and on macOS."
+  },
+  {
+    "title": "API returns 500 when the name has an emoji",
+    "description": "Creating a customer whose name contains an emoji answers with an internal server error. The column of the database uses an old character set."
+  },
+  {
+    "title": "Slow query on the orders table",
+    "description": "The query that lists the orders of a customer reads the whole table, because there is no index on the customer column. It takes 8 seconds."
+  },
+  {
+    "title": "Redis cache returns old prices",
+    "description": "After changing the price of a product, the page still shows the old one for up to an hour, because the cache is not cleared."
+  },
+  {
+    "title": "RabbitMQ queue keeps growing",
+    "description": "The queue of emails has 300,000 messages waiting. The service that reads it is running, but it only processes one message per second."
+  },
+  {
+    "title": "Angular build fails after the update",
+    "description": "After updating to the new version of Angular, the build stops with a type error in a library that we do not use directly."
+  },
+  {
+    "title": "Users are logged out at random",
+    "description": "Several people say that they have to log in again in the middle of their work, sometimes after two minutes and sometimes after an hour."
+  },
+  {
+    "title": "Race condition when two people edit the same document",
+    "description": "If two people save the same document within the same second, the changes of the first one are lost and nobody is told."
+  },
+  {
+    "title": "Log files fill the disk",
+    "description": "The application writes 5 GB of logs each day in debug level, and nothing deletes the old ones. The disk is full every two weeks."
+  },
+  {
+    "title": "Nginx returns 502 during deployments",
+    "description": "For about thirty seconds in each deployment, visitors see a bad gateway page, because the old process stops before the new one is ready."
+  },
+  {
+    "title": "Git push rejected because of a large file",
+    "description": "Someone added a video of 300 MB to the repository, and now nobody can push the branch because the server rejects files that big."
+  },
+  {
+    "title": "Upgrade the logging library because of a vulnerability",
+    "description": "The security scanner reports a critical vulnerability in the version of the logging library that we use. The fixed version is available."
+  },
+  {
+    "title": "Terraform wants to destroy the database",
+    "description": "The plan shows that the production database will be replaced, although we only changed a tag. We have not applied it."
+  },
+  {
+    "title": "Python script fails with a Unicode error",
+    "description": "The script that reads the supplier file stops at line 4,012 with UnicodeDecodeError. The file comes from an old accounting program."
+  }
+]

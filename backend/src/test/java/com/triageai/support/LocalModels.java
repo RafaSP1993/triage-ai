@@ -18,6 +18,7 @@ public class LocalModels {
     return properties -> {
       properties.add("spring.ai.ollama.base-url", ollama::url);
       properties.add("triage.classification.retry-delays", () -> "1ms,1ms");
+      properties.add("triage.similarity.retry-delays", () -> "1ms,1ms");
     };
   }
 }

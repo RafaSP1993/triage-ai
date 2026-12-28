@@ -1,6 +1,10 @@
 package com.triageai.incident;
 
+import com.triageai.incident.IncidentRepository.ImportedKey;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.stream.Collectors;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,10 +37,11 @@ public class ImportedIncidentService {
     return stored.getVersion() == version ? ImportResult.UNCHANGED : ImportResult.UPDATED;
   }
 
-  /** Returns the text of every imported incident, the last resolved first. */
+  /** Returns the id of every imported incident by its Jira key. */
   @Transactional(readOnly = true)
-  public List<IncidentText> importedTexts() {
-    return incidents.findImportedTexts();
+  public Map<String, UUID> idsByJiraKey() {
+    return incidents.findImportedKeys().stream()
+        .collect(Collectors.toMap(ImportedKey::jiraKey, ImportedKey::id));
   }
 
   /**

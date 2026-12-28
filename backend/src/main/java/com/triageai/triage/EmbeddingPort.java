@@ -11,15 +11,14 @@ public interface EmbeddingPort {
   /**
    * Downloads the model if it is missing, which can take minutes.
    *
-   * @throws EmbeddingUnavailableException if the server of the model does not answer or cannot get
-   *     it
+   * @throws ModelFailureException if the server of the model does not answer or cannot get it
    */
   void prepareModel();
 
   /**
    * Returns one vector for each text, in the same order. Slow: never call it in a transaction.
    *
-   * @throws EmbeddingUnavailableException if the model does not answer
+   * @throws ModelFailureException if the model does not answer in time or rejects the texts
    */
   List<float[]> embed(List<String> texts);
 }

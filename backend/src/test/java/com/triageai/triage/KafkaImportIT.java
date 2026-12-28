@@ -58,7 +58,7 @@ class KafkaImportIT {
     kafka.issue("KAFKA-2"); // Skipped, so it does not count.
     kafka.solvedIssue("KAFKA-3");
     kafka.solvedIssue("KAFKA-4");
-    ollama.forgetModel();
+    ollama.forgetModels();
 
     assertThat(runImport("--triage.import.limit=2")).isZero();
 
@@ -217,7 +217,9 @@ class KafkaImportIT {
     runImport();
 
     assertThat(jdbc.sql(own).query().singleRow()).isEqualTo(before);
-    assertThat(vectors()).hasSize(1);
+    // The command also prepares them, for example after a change of model.
+    assertThat(ollama.takeTexts()).contains("KAFKA-1\nText");
+    assertThat(vectors()).hasSize(2);
   }
 
   /** Returns the exit code. */
@@ -230,6 +232,7 @@ class KafkaImportIT {
     all.add("--triage.import.jira-url=" + kafka.jiraUrl());
     all.add("--triage.import.git-url=" + kafka.gitUrl());
     all.add("--triage.import.retry-delay=1ms");
+    all.add("--triage.similarity.retry-delays=1ms,1ms");
     return SpringApplication.exit(
         new SpringApplicationBuilder(TriageAiApplication.class)
             .profiles(KafkaImportCommand.PROFILE)

@@ -447,6 +447,80 @@
         "tags" : [ "Incidents" ]
       }
     },
+    "/api/v1/incidents/{id}/similar" : {
+      "get" : {
+        "operationId" : "findSimilarIncidents",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SimilarIncidentsResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Any error, as Problem Details"
+          }
+        },
+        "tags" : [ "Similar incidents" ]
+      }
+    },
+    "/api/v1/incidents/{id}/similar/retry" : {
+      "post" : {
+        "operationId" : "retrySimilarIncidents",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SimilarIncidentsResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Any error, as Problem Details"
+          }
+        },
+        "tags" : [ "Similar incidents" ]
+      }
+    },
     "/api/v1/incidents/{id}/status" : {
       "put" : {
         "operationId" : "changeStatus",
@@ -1121,6 +1195,66 @@
       "Role" : {
         "type" : "string",
         "enum" : [ "USER", "AGENT", "ADMIN" ]
+      },
+      "SimilarIncidentResponse" : {
+        "type" : "object",
+        "properties" : {
+          "component" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/IncidentComponent"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "jiraKey" : {
+            "type" : [ "string", "null" ],
+            "description" : "Only if it was imported"
+          },
+          "jiraUrl" : {
+            "type" : [ "string", "null" ],
+            "description" : "Only if it was imported"
+          },
+          "resolution" : {
+            "type" : "string"
+          },
+          "similarity" : {
+            "type" : "number",
+            "format" : "double",
+            "description" : "From 0 to 1, where 1 is the same text"
+          },
+          "source" : {
+            "$ref" : "#/components/schemas/IncidentSource"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "component", "id", "jiraKey", "jiraUrl", "resolution", "similarity", "source", "title" ]
+      },
+      "SimilarIncidentsResponse" : {
+        "type" : "object",
+        "properties" : {
+          "incidents" : {
+            "type" : "array",
+            "description" : "At most five, the most similar first. Empty unless the status is READY",
+            "items" : {
+              "$ref" : "#/components/schemas/SimilarIncidentResponse"
+            }
+          },
+          "nothingToCompare" : {
+            "type" : "boolean",
+            "description" : "The search ran, but there is no other resolved incident prepared"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "READY", "PREPARING", "NOT_PREPARED" ]
+          }
+        },
+        "required" : [ "incidents", "nothingToCompare", "status" ]
       },
       "UpdateIncidentRequest" : {
         "type" : "object",

@@ -52,7 +52,7 @@ public record IncidentResponse(
   }
 
   /** Built from the key, so no address from an imported text is ever used. */
-  private static @Nullable String jiraUrl(@Nullable String jiraKey) {
+  static @Nullable String jiraUrl(@Nullable String jiraKey) {
     return jiraKey == null ? null : JIRA_ISSUES + jiraKey;
   }
 

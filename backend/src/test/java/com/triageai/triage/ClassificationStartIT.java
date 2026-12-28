@@ -74,17 +74,20 @@ class ClassificationStartIT {
     stopped.countDown();
     assertThat(statuses()).containsExactly("PENDING", "PENDING");
 
-    ollama.forgetModel();
+    ollama.forgetModels();
     try (var second = start()) {
       await().until(() -> statuses().equals(List.of("COMPLETED", "COMPLETED")));
     }
     // The local model was missing, so it was downloaded first, and only once.
-    assertThat(ollama.paths()).containsOnlyOnce("/api/pull");
+    assertThat(ollama.requests())
+        .filteredOn(request -> request.path().equals("/api/pull"))
+        .filteredOn(request -> request.body().contains(FakeOllama.CHAT_MODEL))
+        .hasSize(1);
   }
 
   @Test
   void aFailedDownloadFailsEveryoneWhoWaited() {
-    ollama.forgetModel();
+    ollama.forgetModels();
     ollama.failDownloads();
 
     try (var application = start("--logging.level.org.springframework.ai=off")) {

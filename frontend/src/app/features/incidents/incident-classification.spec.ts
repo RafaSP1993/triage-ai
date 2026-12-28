@@ -5,7 +5,16 @@ import { MatSelectHarness } from '@angular/material/select/testing';
 import { Router } from '@angular/router';
 
 import { AccountResponse, ClassificationResponse } from '../../api/models';
-import { AGENT, ANA, FAILED, INCIDENT, problem, signIn, TestApp } from '../../../testing/app';
+import {
+  AGENT,
+  ANA,
+  FAILED,
+  INCIDENT,
+  NOTHING_SIMILAR,
+  problem,
+  signIn,
+  TestApp,
+} from '../../../testing/app';
 
 const URL = '/api/v1/incidents/incident-1';
 const PENDING: ClassificationResponse = { ...FAILED, status: 'PENDING', version: 0 };
@@ -66,6 +75,9 @@ describe('IncidentClassification', () => {
     app = await TestApp.open('/incidents/incident-1');
     server().expectOne(URL).flush(INCIDENT);
     await app.settled();
+    if (account.role === 'AGENT') {
+      server().expectOne(`${URL}/similar`).flush(NOTHING_SIMILAR);
+    }
     await answer(classification);
   }
 

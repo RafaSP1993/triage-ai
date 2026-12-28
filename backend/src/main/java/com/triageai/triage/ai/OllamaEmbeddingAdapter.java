@@ -1,15 +1,14 @@
 package com.triageai.triage.ai;
 
 import com.triageai.triage.EmbeddingPort;
-import com.triageai.triage.EmbeddingUnavailableException;
-import java.time.Duration;
+import com.triageai.triage.ModelFailureException;
+import com.triageai.triage.ModelFailureException.Kind;
 import java.util.List;
 import org.springframework.ai.embedding.EmbeddingModel;
-import org.springframework.ai.ollama.api.OllamaApi;
-import org.springframework.ai.ollama.management.ModelManagementOptions;
-import org.springframework.ai.ollama.management.OllamaModelManager;
-import org.springframework.ai.ollama.management.PullModelStrategy;
+import org.springframework.ai.model.ollama.autoconfigure.OllamaConnectionDetails;
+import org.springframework.ai.retry.TransientAiException;
 import org.springframework.stereotype.Component;
+import org.springframework.web.client.ResourceAccessException;
 
 /**
  * Embeddings of the local Ollama server.
@@ -20,17 +19,17 @@ import org.springframework.stereotype.Component;
 @Component
 class OllamaEmbeddingAdapter implements EmbeddingPort {
 
-  private static final Duration DOWNLOAD_TIMEOUT = Duration.ofMinutes(30);
-
   private final EmbeddingModel embeddingModel;
-  private final OllamaApi ollama;
+  private final LocalModel localModel;
   private final String model;
 
   OllamaEmbeddingAdapter(
-      EmbeddingModel embeddingModel, OllamaApi ollama, EmbeddingProperties properties) {
+      EmbeddingModel embeddingModel,
+      OllamaConnectionDetails connection,
+      EmbeddingProperties properties) {
     this.embeddingModel = embeddingModel;
-    this.ollama = ollama;
     this.model = properties.model();
+    this.localModel = new LocalModel(RestCalls.ollama(connection, properties.timeout()), model);
   }
 
   @Override
@@ -40,27 +39,17 @@ class OllamaEmbeddingAdapter implements EmbeddingPort {
 
   @Override
   public void prepareModel() {
-    var options =
-        ModelManagementOptions.builder()
-            .pullModelStrategy(PullModelStrategy.WHEN_MISSING)
-            .timeout(DOWNLOAD_TIMEOUT)
-            .maxRetries(1)
-            .build();
-    try {
-      new OllamaModelManager(ollama, options).pullModel(model, PullModelStrategy.WHEN_MISSING);
-    } catch (RuntimeException e) {
-      throw new EmbeddingUnavailableException(
-          "Ollama does not answer or could not download the model " + model + ".", e);
-    }
+    localModel.prepare();
   }
 
   @Override
   public List<float[]> embed(List<String> texts) {
     try {
       return embeddingModel.embed(texts);
+    } catch (ResourceAccessException | TransientAiException e) {
+      throw new ModelFailureException(Kind.UNAVAILABLE);
     } catch (RuntimeException e) {
-      throw new EmbeddingUnavailableException(
-          "The model " + model + " in Ollama does not answer.", e);
+      throw new ModelFailureException(Kind.REJECTED);
     }
   }
 }

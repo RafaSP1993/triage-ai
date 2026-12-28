@@ -4,7 +4,6 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  effect,
   inject,
   Injector,
   input,
@@ -28,10 +27,8 @@ import {
 import { messageOf, problemOf } from '../../core/api-problem';
 import { focusFirstError } from '../../shared/focus-first-error';
 import { LoadFailure } from '../../shared/load-failure';
+import { reloadWhile } from '../../shared/reload-while';
 import { classificationOf, COMPONENTS, PRIORITIES, TYPES } from './catalogue';
-
-/** How long to wait before asking again whether the model has answered. */
-const POLLING_MS = 3000;
 
 const EXPLANATIONS: Record<ClassificationStatus, string> = {
   PENDING: 'The model is classifying this incident. The result appears here when it is ready.',
@@ -111,18 +108,7 @@ export class IncidentClassification {
   );
 
   constructor() {
-    effect((onCleanup) => {
-      if (
-        this.classification.hasValue() &&
-        this.classification.value().status === 'PENDING' &&
-        !this.classification.isLoading()
-      ) {
-        const timer = setTimeout(() => this.classification.reload(), POLLING_MS);
-        onCleanup(() => {
-          clearTimeout(timer);
-        });
-      }
-    });
+    reloadWhile(this.classification, ({ status }) => status === 'PENDING');
   }
 
   protected choose({ type, component, priority, version }: ClassificationResponse): void {

@@ -3,6 +3,9 @@ package com.triageai.support;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Function;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -16,21 +19,45 @@ public final class FakeOllama implements AutoCloseable {
   private static final JsonMapper JSON = JsonMapper.shared();
 
   private final FakeServer server = new FakeServer(this::answer);
-  private final List<String> texts = new ArrayList<>();
-  private int groupsBeforeFailing = Integer.MAX_VALUE;
-  private volatile boolean downloaded = true;
+  private final List<String> texts = new CopyOnWriteArrayList<>();
+  private volatile Function<String, float[]> vectors = FakeOllama::anyVector;
+  private volatile int groupsBeforeFailing = Integer.MAX_VALUE;
+  private final Set<String> downloaded = ConcurrentHashMap.newKeySet();
   private volatile boolean downloadWorks = true;
   // Not 5xx: an incident that nobody is testing fails at once instead of being tried again.
   private volatile Function<String, FakeServer.Answer> chat =
       incident -> FakeServer.Answer.status(400);
 
-  /** The next groups work and the following ones do not. */
+  public FakeOllama() {
+    downloaded.addAll(List.of(MODEL, CHAT_MODEL));
+  }
+
+  /** The next groups of texts get their vectors and the following ones an error of the server. */
   public void failAfter(int groups) {
     groupsBeforeFailing = groups;
   }
 
   public void recover() {
     groupsBeforeFailing = Integer.MAX_VALUE;
+  }
+
+  /** Decides the vector of each text. */
+  public void onEmbed(Function<String, float[]> answers) {
+    vectors = answers;
+  }
+
+  /**
+   * Goes back to vectors that only depend on the text, in directions that {@link Vectors} avoids.
+   */
+  public void embedAnything() {
+    recover();
+    vectors = FakeOllama::anyVector;
+  }
+
+  private static float[] anyVector(String text) {
+    float[] vector = new float[Vectors.SIZE];
+    vector[Math.floorMod(text.hashCode(), Vectors.RESERVED)] = 1;
+    return vector;
   }
 
   /** Decides the answer of the chat model from the message with the incident. */
@@ -61,9 +88,9 @@ public final class FakeOllama implements AutoCloseable {
     downloadWorks = false;
   }
 
-  /** The model has to be downloaded before it can be used. */
-  public void forgetModel() {
-    downloaded = false;
+  /** The models have to be downloaded before they can be used. */
+  public void forgetModels() {
+    downloaded.clear();
   }
 
   /** Returns the texts prepared since the last call. */
@@ -93,17 +120,12 @@ public final class FakeOllama implements AutoCloseable {
   private FakeServer.Answer answer(FakeServer.Request request) {
     return switch (request.path()) {
       case "/api/tags" ->
-          json(
-              Map.of(
-                  "models",
-                  downloaded
-                      ? List.of(Map.of("name", MODEL), Map.of("name", CHAT_MODEL))
-                      : List.of()));
+          json(Map.of("models", downloaded.stream().map(name -> Map.of("name", name)).toList()));
       case "/api/pull" -> {
         if (!downloadWorks) {
           yield FakeServer.Answer.status(500);
         }
-        downloaded = true;
+        downloaded.add(JSON.readTree(request.body()).get("model").asString());
         yield json(Map.of("status", "success"));
       }
       case "/api/embed" -> embed(JSON.readTree(request.body()).get("input"));
@@ -115,17 +137,14 @@ public final class FakeOllama implements AutoCloseable {
 
   private FakeServer.Answer embed(JsonNode input) {
     if (groupsBeforeFailing-- <= 0) {
-      // Not 5xx: Spring AI would try again for a long time.
-      return FakeServer.Answer.status(400);
+      return FakeServer.Answer.status(503);
     }
-    List<float[]> vectors = new ArrayList<>();
+    List<float[]> answers = new ArrayList<>();
     for (JsonNode text : input) {
       texts.add(text.asString());
-      float[] vector = new float[1024];
-      vector[Math.floorMod(text.asString().hashCode(), vector.length)] = 1;
-      vectors.add(vector);
+      answers.add(vectors.apply(text.asString()));
     }
-    return json(Map.of("model", MODEL, "embeddings", vectors));
+    return json(Map.of("model", MODEL, "embeddings", answers));
   }
 
   private static FakeServer.Answer json(Object body) {

@@ -1,6 +1,8 @@
 package com.triageai.triage.ai;
 
 import java.time.Duration;
+import org.springframework.ai.model.ollama.autoconfigure.OllamaConnectionDetails;
+import org.springframework.ai.ollama.api.OllamaApi;
 import org.springframework.core.retry.RetryPolicy;
 import org.springframework.core.retry.RetryTemplate;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
@@ -18,6 +20,14 @@ final class RestCalls {
     var requests = new JdkClientHttpRequestFactory();
     requests.setReadTimeout(timeout);
     return RestClient.builder().requestFactory(requests);
+  }
+
+  /** Its own connection to the local server, so each model has its own time limit. */
+  static OllamaApi ollama(OllamaConnectionDetails connection, Duration timeout) {
+    return OllamaApi.builder()
+        .baseUrl(connection.getBaseUrl())
+        .restClientBuilder(withTimeout(timeout))
+        .build();
   }
 
   /** The application repeats failed calls itself, the same way with every provider. */
