@@ -1,6 +1,6 @@
 name: triage-ai
 
-# The model that classifies, the same for the application and for its evaluation.
+# The model that classifies and suggests solutions, the same for the application and for its evaluation.
 x-chat: &chat
   OLLAMA_URL: http://ollama:11434
   CHAT_PROVIDER: ${CHAT_PROVIDER:-ollama}
@@ -40,6 +40,7 @@ services:
     image: triage-ai-backend
     environment:
       <<: [*chat, *search]
+      SUGGESTION_MIN_CASES: ${SUGGESTION_MIN_CASES:-1}
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/triage
       SPRING_DATASOURCE_USERNAME: triage
       SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-triage-local-only}
