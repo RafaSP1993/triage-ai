@@ -9,14 +9,14 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
 
 /**
- * The model that classifies.
+ * The model that classifies and suggests solutions.
  *
  * @param provider {@code ollama}, {@code anthropic}, {@code openai}, {@code deepseek} or {@code
  *     mistral}, from {@code CHAT_PROVIDER}. Ollama by default.
  * @param models name of the model of each provider, from {@code OLLAMA_CHAT_MODEL}, {@code
  *     ANTHROPIC_CHAT_MODEL} and so on
- * @param ollamaTimeout longest wait for an answer of Ollama, 120 seconds by default. The first one
- *     also loads the model.
+ * @param ollamaTimeout longest wait for an answer of Ollama, 180 seconds by default. The first one
+ *     also loads the model, and Ollama answers one request at a time.
  * @param deepseek how to reach DeepSeek
  * @param mistral how to reach Mistral
  */

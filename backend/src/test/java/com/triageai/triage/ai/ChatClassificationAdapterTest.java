@@ -1,5 +1,9 @@
 package com.triageai.triage.ai;
 
+import static com.triageai.triage.ai.ChatProviders.APPLICATION;
+import static com.triageai.triage.ai.ChatProviders.says;
+import static com.triageai.triage.ai.ChatProviders.schemaInTheInstructions;
+import static com.triageai.triage.ai.ChatProviders.withProvider;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
@@ -16,9 +20,7 @@ import com.triageai.triage.ClassificationPort;
 import com.triageai.triage.KafkaImportCommand;
 import com.triageai.triage.ModelFailureException;
 import com.triageai.triage.ModelFailureException.Kind;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.function.Consumer;
@@ -28,40 +30,15 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.ai.chat.model.ChatModel;
-import org.springframework.ai.model.anthropic.autoconfigure.AnthropicChatAutoConfiguration;
-import org.springframework.ai.model.ollama.autoconfigure.OllamaApiAutoConfiguration;
-import org.springframework.ai.model.ollama.autoconfigure.OllamaChatAutoConfiguration;
-import org.springframework.ai.model.openai.autoconfigure.OpenAiChatAutoConfiguration;
-import org.springframework.ai.model.tool.autoconfigure.ToolCallingAutoConfiguration;
-import org.springframework.boot.autoconfigure.AutoConfigurations;
-import org.springframework.boot.context.properties.EnableConfigurationProperties;
-import org.springframework.boot.test.context.ConfigDataApplicationContextInitializer;
-import org.springframework.boot.test.context.runner.ApplicationContextRunner;
-import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.Import;
 import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.json.JsonMapper;
 
 /** The real configuration of every provider, against a local server that imitates them. */
 class ChatClassificationAdapterTest {
 
-  private static final JsonMapper JSON = JsonMapper.shared();
   private static final String VALID =
       """
       {"type": "BUG", "component": "STREAMS", "priority": "MAJOR"}
       """;
-
-  private final ApplicationContextRunner application =
-      new ApplicationContextRunner()
-          .withInitializer(new ConfigDataApplicationContextInitializer())
-          .withConfiguration(
-              AutoConfigurations.of(
-                  ToolCallingAutoConfiguration.class,
-                  OllamaApiAutoConfiguration.class,
-                  OllamaChatAutoConfiguration.class,
-                  AnthropicChatAutoConfiguration.class,
-                  OpenAiChatAutoConfiguration.class))
-          .withUserConfiguration(Adapters.class);
 
   @ParameterizedTest
   @ValueSource(strings = {"ollama", "anthropic", "openai", "deepseek", "mistral"})
@@ -99,7 +76,7 @@ class ChatClassificationAdapterTest {
     assertThat(ollama.at("/model").asString()).isEqualTo("granite4.2:3b");
     assertThat(ollama.at("/think").asBoolean(true)).isFalse();
     assertThat(ollama.at("/options/temperature").asDouble(1)).isZero();
-    assertThat(ollama.at("/options/num_ctx").asInt()).isEqualTo(4096);
+    assertThat(ollama.at("/options/num_ctx").asInt()).isEqualTo(8192);
 
     JsonNode anthropic = askOnce("anthropic");
     assertThat(anthropic.at("/model").asString()).isEqualTo("claude-haiku-5-5");
@@ -307,7 +284,7 @@ class ChatClassificationAdapterTest {
   })
   @DisplayName("AC-000-09: a provider without its key stops the application and names the variable")
   void aProviderNeedsItsKey(String provider, String variable, String message) {
-    application
+    APPLICATION
         .withPropertyValues("CHAT_PROVIDER=" + provider, variable + "= ")
         .run(context -> assertStops(context.getStartupFailure(), message));
   }
@@ -316,7 +293,7 @@ class ChatClassificationAdapterTest {
   @ValueSource(strings = {"gemini", "", "Ollama"})
   @DisplayName("AC-000-09: an unknown provider stops the application")
   void anUnknownProviderStops(String provider) {
-    application
+    APPLICATION
         .withPropertyValues("CHAT_PROVIDER=" + provider, "OPENAI_API_KEY=openai-key")
         .run(context ->
             assertStops(
@@ -326,7 +303,7 @@ class ChatClassificationAdapterTest {
 
   @Test
   void theImportNeedsNoProvider() {
-    application
+    APPLICATION
         .withPropertyValues(
             "CHAT_PROVIDER=openai", "spring.profiles.active=" + KafkaImportCommand.PROFILE)
         .run(context ->
@@ -341,81 +318,9 @@ class ChatClassificationAdapterTest {
         .getFirst();
   }
 
-  /** Runs the application with a provider and returns the bodies that it received. */
-  private List<JsonNode> ask(
+  private static List<JsonNode> ask(
       String provider, Answer answer, Consumer<ClassificationPort> conversation) {
-    List<JsonNode> bodies = new ArrayList<>();
-    try (var server = new FakeServer(request -> answer)) {
-      withProvider(provider, server.url())
-          .run(context -> {
-            assertThat(context).hasNotFailed().hasSingleBean(ChatModel.class);
-            conversation.accept(context.getBean(ClassificationPort.class));
-          });
-      server.requests().forEach(request -> bodies.add(JSON.readTree(request.body())));
-    }
-    return bodies;
-  }
-
-  private ApplicationContextRunner withProvider(String provider, String url) {
-    return application.withPropertyValues(
-        "CHAT_PROVIDER=" + provider,
-        "ANTHROPIC_API_KEY=anthropic-key",
-        "OPENAI_API_KEY=openai-key",
-        "DEEPSEEK_API_KEY=deepseek-key",
-        "MISTRAL_API_KEY=mistral-key",
-        addressOf(provider) + "=" + url);
-  }
-
-  private static String addressOf(String provider) {
-    return switch (provider) {
-      case "deepseek", "mistral" -> "triage.chat." + provider + ".base-url";
-      default -> "spring.ai." + provider + ".base-url";
-    };
-  }
-
-  private static JsonNode schemaInTheInstructions(JsonNode body) {
-    String instructions = body.at("/messages/0/content").asString();
-    return JSON.readTree(instructions.substring(instructions.indexOf('{')));
-  }
-
-  private static Answer says(String provider, String text) {
-    return switch (provider) {
-      case "ollama" -> FakeOllama.says(text);
-      case "anthropic" ->
-          Answer.ok(
-              JSON.writeValueAsString(
-                  Map.of(
-                      "id", "msg_1",
-                      "type", "message",
-                      "role", "assistant",
-                      "model", "claude-haiku-5-5",
-                      "content", List.of(Map.of("type", "text", "text", text)),
-                      "stop_reason", "end_turn",
-                      "usage", Map.of("input_tokens", 1, "output_tokens", 1))));
-      default ->
-          Answer.ok(
-              JSON.writeValueAsString(
-                  Map.of(
-                      "id",
-                      "chatcmpl-1",
-                      "object",
-                      "chat.completion",
-                      "created",
-                      1,
-                      "model",
-                      "any",
-                      "usage",
-                      Map.of("prompt_tokens", 1, "completion_tokens", 1, "total_tokens", 2),
-                      "choices",
-                      List.of(
-                          Map.of(
-                              "index",
-                              0,
-                              "finish_reason",
-                              "stop",
-                              "message",
-                              Map.of("role", "assistant", "content", text))))));
-    };
+    return ChatProviders.ask(provider, answer, ClassificationPort.class, conversation);
   }
 
   private static void assertFails(ClassificationPort model, Kind kind) {
@@ -442,14 +347,4 @@ class ChatClassificationAdapterTest {
       Thread.currentThread().interrupt();
     }
   }
-
-  @Configuration(proxyBeanMethods = false)
-  @EnableConfigurationProperties(ChatProperties.class)
-  @Import({
-    ChatProviderCheck.class,
-    OllamaChatConfig.class,
-    HostedChatConfig.class,
-    ChatClassificationAdapter.class
-  })
-  static class Adapters {}
 }
