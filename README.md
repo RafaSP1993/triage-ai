@@ -16,7 +16,7 @@ approved [specification](docs/specs/README.md).
 | [004 Classification](docs/specs/004-classification/spec.md) | Implemented |
 | [005 Similar incidents](docs/specs/005-similar-incidents/spec.md) | Implemented |
 | [006 Suggested solution](docs/specs/006-suggested-solution/spec.md) | Specified |
-| [007 Dashboard](docs/specs/007-dashboard/spec.md) | Specified |
+| [007 Dashboard](docs/specs/007-dashboard/spec.md) | Implemented |
 
 ## Start
 
@@ -186,6 +186,18 @@ To use another embedding model, set `EMBEDDING_MODEL`, start the application aga
 prepares every incident again, and set `SIMILARITY_THRESHOLD` to a value that suits it: this command
 shows the lowest one with which no invented incident finds anything.
 
+## Dashboard
+
+An `AGENT` or `ADMIN` sees how much work is waiting and where: incidents by status, unresolved ones by
+priority and by component, and the median time to resolution. Each number opens the list with those
+incidents. By default it counts only the incidents of the application, created at any time; it can also
+show the imported ones, or only those created in the last 7, 30 or 90 days. The list cannot filter by
+date, so with a range the numbers are not links.
+
+It also shows how many classifications are pending or failed, and how often agents corrected each field
+of a finished proposal. Proposals that nobody has reviewed count too, so a low rate does not prove that
+the model is right. To measure that, use the [evaluation](#how-good-it-is).
+
 ## What it does
 
 - Anyone with an account reports an incident, follows it and edits it while it is open.
@@ -195,7 +207,7 @@ shows the lowest one with which no invented incident finds anything.
   address, so it can be shared.
 - A model proposes the type, component and priority of each new incident, and an `AGENT` can correct
   them.
-- An `AGENT` sees how similar incidents were solved.
+- An `AGENT` sees how similar incidents were solved, and a dashboard of the work that is waiting.
 - Incidents imported from Kafka arrive resolved and classified, and nobody can change them.
 - If two people change the same incident, the second one is told and loses nothing they wrote.
 
@@ -238,6 +250,8 @@ the rules of the `main` branch on GitHub.
   created at once wait in line.
 - The search of similar incidents misses about half of the known relations, and its threshold rests on
   40 invented texts.
+- If the text of an incident changes and an agent classifies it before the model answers again, the
+  dashboard compares that correction with the proposal for the old text.
 - There is no history of changes. An `AGENT` can edit the text of a reporter, and only the date of the
   last change shows it.
 - A session lasts 60 minutes and is not renewed.
