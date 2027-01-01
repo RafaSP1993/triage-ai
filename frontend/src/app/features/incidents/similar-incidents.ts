@@ -17,7 +17,7 @@ import { SimilarIncidentResponse, SimilarIncidentsResponse } from '../../api/mod
 import { messageOf } from '../../core/api-problem';
 import { LoadFailure } from '../../shared/load-failure';
 import { reloadWhile } from '../../shared/reload-while';
-import { COMPONENTS, SOURCES } from './catalogue';
+import { COMPONENTS, SOURCES } from '../../shared/catalogue';
 
 /** A longer solution shows only its start. About a third of those of Kafka are longer. */
 const SHORT_SOLUTION = 500;

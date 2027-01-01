@@ -30,7 +30,14 @@ import {
 import { AuthStore } from '../../core/auth/auth-store';
 import { focusFirstError } from '../../shared/focus-first-error';
 import { LoadFailure } from '../../shared/load-failure';
-import { classificationOf, COMPONENTS, PRIORITIES, SOURCES, STATUSES, TYPES } from './catalogue';
+import {
+  classificationOf,
+  COMPONENTS,
+  PRIORITIES,
+  SOURCES,
+  STATUSES,
+  TYPES,
+} from '../../shared/catalogue';
 import { MAX_SEARCH, textLimit } from './incident-rules';
 
 type QueryParam = string | string[] | undefined;

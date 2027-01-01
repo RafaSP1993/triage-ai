@@ -28,7 +28,7 @@ import { messageOf, problemOf } from '../../core/api-problem';
 import { focusFirstError } from '../../shared/focus-first-error';
 import { LoadFailure } from '../../shared/load-failure';
 import { reloadWhile } from '../../shared/reload-while';
-import { classificationOf, COMPONENTS, PRIORITIES, TYPES } from './catalogue';
+import { classificationOf, COMPONENTS, PRIORITIES, TYPES } from '../../shared/catalogue';
 
 const EXPLANATIONS: Record<ClassificationStatus, string> = {
   PENDING: 'The model is classifying this incident. The result appears here when it is ready.',

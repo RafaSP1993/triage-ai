@@ -11,6 +11,16 @@
         >
           Incidents
         </a>
+        @if (auth.handlesIncidents()) {
+          <a
+            matButton
+            routerLink="/dashboard"
+            routerLinkActive="current"
+            ariaCurrentWhenActive="page"
+          >
+            Dashboard
+          </a>
+        }
         @if (auth.isAdmin()) {
           <a
             matButton

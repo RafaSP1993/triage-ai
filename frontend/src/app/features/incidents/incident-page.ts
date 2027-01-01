@@ -7,7 +7,7 @@ import { Api } from '../../api/api';
 import { getIncident } from '../../api/functions';
 import { AuthStore } from '../../core/auth/auth-store';
 import { LoadFailure } from '../../shared/load-failure';
-import { classificationOf, SOURCES, STATUSES } from './catalogue';
+import { classificationOf, SOURCES, STATUSES } from '../../shared/catalogue';
 import { IncidentClassification } from './incident-classification';
 import { canEdit } from './incident-rules';
 import { IncidentWork } from './incident-work';

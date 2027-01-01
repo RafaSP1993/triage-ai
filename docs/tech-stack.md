@@ -77,6 +77,6 @@ Build: Spotless 3.12.0 with google-java-format 2.0.0, Checkstyle 14.5.0 with its
 | JJWT | Spring Security's own JWT support |
 | H2 | Testcontainers with the real database |
 | NgRx | Signals in services |
-| Chart library | Decide in the dashboard spec, if it is needed at all |
+| Chart library | Tables with a bar in each row, drawn with CSS: every chart is a count by category |
 | Spring AI vector store | Our own table, linked to the incident |
 | Redis, Kafka, RabbitMQ | Out of scope for v1 |
