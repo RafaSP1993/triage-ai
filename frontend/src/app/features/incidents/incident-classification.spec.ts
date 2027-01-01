@@ -10,6 +10,7 @@ import {
   ANA,
   FAILED,
   INCIDENT,
+  NO_SUGGESTION,
   NOTHING_SIMILAR,
   problem,
   signIn,
@@ -77,6 +78,7 @@ describe('IncidentClassification', () => {
     await app.settled();
     if (account.role === 'AGENT') {
       server().expectOne(`${URL}/similar`).flush(NOTHING_SIMILAR);
+      server().expectOne(`${URL}/suggestion`).flush(NO_SUGGESTION);
     }
     await answer(classification);
   }

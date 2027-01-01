@@ -568,6 +568,78 @@
         "tags" : [ "Incidents" ]
       }
     },
+    "/api/v1/incidents/{id}/suggestion" : {
+      "get" : {
+        "operationId" : "getSuggestion",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SuggestionResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Any error, as Problem Details"
+          }
+        },
+        "tags" : [ "Suggested solution" ]
+      },
+      "post" : {
+        "operationId" : "requestSuggestion",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SuggestionResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Any error, as Problem Details"
+          }
+        },
+        "tags" : [ "Suggested solution" ]
+      }
+    },
     "/api/v1/users" : {
       "get" : {
         "operationId" : "listAccounts",
@@ -782,6 +854,19 @@
           }
         },
         "required" : [ "status", "version" ]
+      },
+      "CitedCaseResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "title" ]
       },
       "ClassificationResponse" : {
         "type" : "object",
@@ -1255,6 +1340,70 @@
           }
         },
         "required" : [ "incidents", "nothingToCompare", "status" ]
+      },
+      "SuggestedSolutionResponse" : {
+        "type" : "object",
+        "properties" : {
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "model" : {
+            "type" : "string"
+          },
+          "outdated" : {
+            "type" : "boolean",
+            "description" : "The title or the description changed after asking for it"
+          },
+          "provider" : {
+            "type" : "string"
+          },
+          "statements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SuggestedStatementResponse"
+            }
+          }
+        },
+        "required" : [ "createdAt", "model", "outdated", "provider", "statements" ]
+      },
+      "SuggestedStatementResponse" : {
+        "type" : "object",
+        "properties" : {
+          "cases" : {
+            "type" : "array",
+            "description" : "The incidents that it comes from, at least one",
+            "items" : {
+              "$ref" : "#/components/schemas/CitedCaseResponse"
+            }
+          },
+          "text" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "cases", "text" ]
+      },
+      "SuggestionResponse" : {
+        "type" : "object",
+        "properties" : {
+          "status" : {
+            "$ref" : "#/components/schemas/SuggestionStatus",
+            "description" : "What happened with the last request"
+          },
+          "suggestion" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/SuggestedSolutionResponse"
+            }, {
+              "type" : "null"
+            } ],
+            "description" : "The last valid one, which can be older than the last request"
+          }
+        },
+        "required" : [ "status", "suggestion" ]
+      },
+      "SuggestionStatus" : {
+        "type" : "string",
+        "enum" : [ "NONE", "GENERATING", "COMPLETED", "NOT_ENOUGH_EVIDENCE", "NO_VALID_ANSWER", "FAILED" ]
       },
       "UpdateIncidentRequest" : {
         "type" : "object",

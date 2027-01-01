@@ -3,7 +3,16 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 
 import { SimilarIncidentResponse, SimilarIncidentsResponse } from '../../api/models';
-import { AGENT, ANA, FAILED, INCIDENT, problem, signIn, TestApp } from '../../../testing/app';
+import {
+  AGENT,
+  ANA,
+  FAILED,
+  INCIDENT,
+  NO_SUGGESTION,
+  problem,
+  signIn,
+  TestApp,
+} from '../../../testing/app';
 
 const URL = '/api/v1/incidents/incident-1';
 const PREPARING: SimilarIncidentsResponse = {
@@ -75,6 +84,7 @@ describe('SimilarIncidents', () => {
     server().expectOne(URL).flush(INCIDENT);
     await app.settled();
     server().expectOne(`${URL}/classification`).flush(FAILED);
+    server().expectOne(`${URL}/suggestion`).flush(NO_SUGGESTION);
     await app.settled();
   }
 

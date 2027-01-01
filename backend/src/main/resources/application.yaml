@@ -66,7 +66,7 @@ triage:
       openai: ${OPENAI_CHAT_MODEL:gpt-6-luna}
       deepseek: ${DEEPSEEK_CHAT_MODEL:deepseek-flash}
       mistral: ${MISTRAL_CHAT_MODEL:mistral-small-2603}
-    ollama-timeout: 120s
+    ollama-timeout: 180s
     deepseek:
       base-url: https://api.deepseek.com
       api-key: ${DEEPSEEK_API_KEY:}
@@ -77,6 +77,10 @@ triage:
       timeout: 30s
   classification:
     retry-delays: 2s, 10s
+  suggestion:
+    min-cases: ${SUGGESTION_MIN_CASES:1}
+    # Fewer than the others, because someone is waiting.
+    retry-delays: 2s
   import:
     limit: ${IMPORT_LIMIT:3000}
   evaluation:

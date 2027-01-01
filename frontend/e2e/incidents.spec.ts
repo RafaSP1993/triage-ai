@@ -93,6 +93,9 @@ test('AC-002-01, AC-002-05, AC-002-08, AC-004-06, AC-005-06, AC-000-07: from the
     timeout: 60_000,
   });
 
+  await agentPage.getByRole('button', { name: 'Suggest a solution' }).click();
+  await expect(agentPage.getByText('The similar cases are not ready yet.')).toBeVisible();
+
   await agentPage.getByRole('button', { name: 'Resolve' }).click();
   await expect(agentPage.getByLabel('How was it solved?')).toBeFocused();
   await agentPage.keyboard.type('Increase the poll interval.');

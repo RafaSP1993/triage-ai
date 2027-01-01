@@ -32,7 +32,7 @@ record PreparedText(UUID incidentId, String text, String hash) {
     return "PreparedText[incidentId=" + incidentId + "]";
   }
 
-  private static String sha256(String text) {
+  static String sha256(String text) {
     try {
       byte[] hash =
           MessageDigest.getInstance("SHA-256").digest(text.getBytes(StandardCharsets.UTF_8));

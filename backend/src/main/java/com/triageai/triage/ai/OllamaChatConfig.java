@@ -15,8 +15,16 @@ import org.springframework.context.annotation.Configuration;
 @ConditionalOnProperty(name = "spring.ai.model.chat", havingValue = ChatProperties.OLLAMA)
 class OllamaChatConfig {
 
-  /** The instructions, a shortened incident and the answer fit with room to spare. */
-  private static final int CONTEXT_TOKENS = 4_096;
+  /**
+   * The longest request, a suggestion with five cases, and its answer fit with room to spare. The
+   * classification needs less, but with another size Ollama would load the model again.
+   */
+  private static final int CONTEXT_TOKENS = 8_192;
+
+  /**
+   * No answer needs more. Without a limit, a model that repeats itself only stops with the time.
+   */
+  private static final int ANSWER_TOKENS = 1_024;
 
   @Bean
   OllamaChatModel ollamaChatModel(OllamaConnectionDetails connection, ChatProperties properties) {
@@ -27,6 +35,7 @@ class OllamaChatConfig {
                 .model(properties.model())
                 .temperature(0.0)
                 .numCtx(CONTEXT_TOKENS)
+                .numPredict(ANSWER_TOKENS)
                 .disableThinking()
                 .build())
         .retryTemplate(RestCalls.onlyOnce())

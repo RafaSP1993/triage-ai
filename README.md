@@ -15,7 +15,7 @@ approved [specification](docs/specs/README.md).
 | [003 Kafka import](docs/specs/003-kafka-import/spec.md) | Implemented |
 | [004 Classification](docs/specs/004-classification/spec.md) | Implemented |
 | [005 Similar incidents](docs/specs/005-similar-incidents/spec.md) | Implemented |
-| [006 Suggested solution](docs/specs/006-suggested-solution/spec.md) | Specified |
+| [006 Suggested solution](docs/specs/006-suggested-solution/spec.md) | Implemented |
 | [007 Dashboard](docs/specs/007-dashboard/spec.md) | Specified |
 
 ## Start
@@ -51,12 +51,13 @@ run `docker compose up` again.
 | `JWT_SECRET` | Signs the sessions: Base64 of at least 32 random bytes, for example from `openssl rand -base64 32` | A random key: everyone logs in again after a restart |
 | `DB_PASSWORD` | Password of the database | A local default; the database has no published port |
 | `IMPORT_LIMIT` | Most incidents that the [import](#import-incidents-from-kafka) loads | 3,000 |
-| `CHAT_PROVIDER` | Who [classifies](#classification): `ollama`, `anthropic`, `openai`, `deepseek` or `mistral` | `ollama`, on your computer and without a key |
+| `CHAT_PROVIDER` | Who [classifies](#classification) and [suggests solutions](#suggested-solution): `ollama`, `anthropic`, `openai`, `deepseek` or `mistral` | `ollama`, on your computer and without a key |
 | `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `DEEPSEEK_API_KEY`, `MISTRAL_API_KEY` | Your key, only for the provider that you choose | The application stops, and says why, if the chosen provider has no key |
 | `OLLAMA_CHAT_MODEL`, `ANTHROPIC_CHAT_MODEL`, `OPENAI_CHAT_MODEL`, `DEEPSEEK_CHAT_MODEL`, `MISTRAL_CHAT_MODEL` | Model of each provider | `granite4.2:3b`, `claude-haiku-5-5`, `gpt-6-luna`, `deepseek-flash` and `mistral-small-2603` |
 | `EVALUATION_LIMIT` | How many incidents the [evaluation](#how-good-it-is) classifies | 200 |
 | `EMBEDDING_MODEL` | Local model that finds [similar incidents](#similar-incidents). Its vectors must have 1,024 dimensions | `qwen3-embedding:0.6b` |
 | `SIMILARITY_THRESHOLD` | Lowest similarity to show an incident, from 0 to 1 | 0.65 |
+| `SUGGESTION_MIN_CASES` | Fewest similar incidents needed to [suggest a solution](#suggested-solution), from 1 to 5 | 1 |
 
 ### The first administrator
 
@@ -120,7 +121,7 @@ tested against a local server that imitates them. DeepSeek is the only one that 
 choose from the list of allowed values, so more of its answers may be rejected.
 
 The classification then needs no Ollama, but similar incidents always do: they are found with a local
-model, whoever classifies.
+model, whoever classifies. A [suggested solution](#suggested-solution) starts from them, so it does too.
 
 ### How good it is
 
@@ -186,6 +187,38 @@ To use another embedding model, set `EMBEDDING_MODEL`, start the application aga
 prepares every incident again, and set `SIMILARITY_THRESHOLD` to a value that suits it: this command
 shows the lowest one with which no invented incident finds anything.
 
+## Suggested solution
+
+An `AGENT` or `ADMIN` can ask for a suggestion on an incident that is not resolved. The model that
+[classifies](#classification) reads the [similar incidents](#similar-incidents) and writes one to four
+statements. Each one links to the incidents that it comes from, and the page says which model wrote it
+and when, and whether the incident has changed since.
+
+- Without similar incidents, the answer is "not enough evidence" and the model is not called. The model
+  can also say that they do not answer the problem.
+- An answer with a statement that cites nothing, or an incident that was not sent, is discarded.
+- The suggestion never changes the incident. The `AGENT` writes the resolution.
+
+With your own key, the provider also receives the start of the similar incidents and of their solutions.
+
+### How good the suggestions are
+
+Measured by hand on 1 and 2 January 2027 with incidents of Kafka, each one treated as if it were new.
+"Related" ones have a similar case that Jira links to them. "Unrelated" ones got the cases of an incident
+of another component, so the right answer is "not enough evidence":
+
+| Model | Related: suggests | Unrelated: says that there is not enough |
+| --- | --- | --- |
+| `granite4.2:3b` | 5 of 12 | 12 of 12 |
+| `mistral-small-2603` | 38 of 40 | 37 of 40 |
+
+**A suggestion with sources can still be wrong.** We compared eight of Mistral, each with a single case,
+with the real fix: two were useful, two only repeated the incident and four did not match or could not be
+judged. The application checks that each statement cites a case, not that the case supports it. The
+details are in the [plan](docs/specs/006-suggested-solution/plan.md#measurement).
+
+Without a graphics card, the local model took from 11 to 49 seconds, and Mistral about 2.
+
 ## What it does
 
 - Anyone with an account reports an incident, follows it and edits it while it is open.
@@ -196,6 +229,7 @@ shows the lowest one with which no invented incident finds anything.
 - A model proposes the type, component and priority of each new incident, and an `AGENT` can correct
   them.
 - An `AGENT` sees how similar incidents were solved.
+- When an `AGENT` asks, a model suggests a solution from those incidents, and each statement cites them.
 - Incidents imported from Kafka arrive resolved and classified, and nobody can change them.
 - If two people change the same incident, the second one is told and loses nothing they wrote.
 
@@ -238,6 +272,8 @@ the rules of the `main` branch on GitHub.
   created at once wait in line.
 - The search of similar incidents misses about half of the known relations, and its threshold rests on
   40 invented texts.
+- The local model gives no suggestion for about half of the incidents that have a related case, and a
+  suggestion that cites its sources can still be wrong.
 - There is no history of changes. An `AGENT` can edit the text of a reporter, and only the date of the
   last change shows it.
 - A session lasts 60 minutes and is not renewed.
