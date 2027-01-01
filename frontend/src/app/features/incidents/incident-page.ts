@@ -12,6 +12,7 @@ import { IncidentClassification } from './incident-classification';
 import { canEdit } from './incident-rules';
 import { IncidentWork } from './incident-work';
 import { SimilarIncidents } from './similar-incidents';
+import { SuggestedSolution } from './suggested-solution';
 
 @Component({
   selector: 'app-incident-page',
@@ -23,6 +24,7 @@ import { SimilarIncidents } from './similar-incidents';
     MatButton,
     RouterLink,
     SimilarIncidents,
+    SuggestedSolution,
   ],
   templateUrl: './incident-page.html',
   styleUrl: './incident-page.scss',

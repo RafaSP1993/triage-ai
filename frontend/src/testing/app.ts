@@ -14,6 +14,7 @@ import {
   LoginResponse,
   Problem,
   SimilarIncidentsResponse,
+  SuggestionResponse,
 } from '../app/api/models';
 import { App } from '../app/app';
 import { appConfig } from '../app/app.config';
@@ -65,6 +66,8 @@ export const NOTHING_SIMILAR: SimilarIncidentsResponse = {
   nothingToCompare: false,
   incidents: [],
 };
+
+export const NO_SUGGESTION: SuggestionResponse = { status: 'NONE', suggestion: null };
 
 export function sessionOf(account: AccountResponse, minutesLeft = 60): LoginResponse {
   const expiresAt = new Date(Date.now() + minutesLeft * 60_000).toISOString();

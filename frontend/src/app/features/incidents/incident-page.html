@@ -47,6 +47,12 @@
 
   @if (auth.handlesIncidents()) {
     <app-similar-incidents [incidentId]="details.id" />
+    @if (details.source === 'APPLICATION') {
+      <app-suggested-solution
+        [incidentId]="details.id"
+        [isResolved]="details.status === 'RESOLVED'"
+      />
+    }
   }
 
   @if (details.resolution) {

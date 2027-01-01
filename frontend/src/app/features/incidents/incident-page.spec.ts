@@ -7,6 +7,7 @@ import {
   ANA,
   FAILED,
   INCIDENT,
+  NO_SUGGESTION,
   NOTHING_SIMILAR,
   problem,
   signIn,
@@ -40,6 +41,11 @@ describe('IncidentPage', () => {
     await app.settled();
     if (account.role === 'AGENT') {
       server().expectOne(`${URL}/similar`).flush(NOTHING_SIMILAR);
+      if (incident.source === 'APPLICATION') {
+        server().expectOne(`${URL}/suggestion`).flush(NO_SUGGESTION);
+      } else {
+        server().expectNone(`${URL}/suggestion`);
+      }
     }
     if (incident.source === 'APPLICATION') {
       server().expectOne(`${URL}/classification`).flush(FAILED);
