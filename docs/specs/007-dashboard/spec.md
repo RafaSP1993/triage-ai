@@ -13,7 +13,7 @@ One page shows, for incidents created in the application by default:
 - Incidents by status.
 - Unresolved incidents by priority and by component. Those without a value appear as "Not classified", so each table adds up to the number of unresolved incidents.
 - Median time from creation to resolution.
-- Classification: how many are pending or failed, and the share of proposals that agents corrected, per field. It covers only the incidents of the application, whatever the source filter says.
+- Classification: how many are pending or failed, and the share of proposals that agents corrected, per field. It covers only the incidents of the application, also when the filter shows both sources.
 
 A source filter switches to imported incidents or to both. A date range filters by creation date: last 7, 30 or 90 days, or all, which is the default. The last 7 days are the last 7 times 24 hours, and the same for 30 and 90.
 
