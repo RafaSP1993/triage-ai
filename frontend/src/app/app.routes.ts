@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 
-import { adminGuard, signedInGuard, visitorGuard } from './core/auth/guards';
+import { adminGuard, agentGuard, signedInGuard, visitorGuard } from './core/auth/guards';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'incidents' },
@@ -20,6 +20,12 @@ export const routes: Routes = [
     path: 'incidents',
     canActivate: [signedInGuard],
     loadChildren: () => import('./features/incidents/routes').then((m) => m.routes),
+  },
+  {
+    path: 'dashboard',
+    title: 'Dashboard · TriageAI',
+    canActivate: [signedInGuard, agentGuard],
+    loadComponent: () => import('./features/dashboard/dashboard-page').then((m) => m.DashboardPage),
   },
   {
     path: 'account',

@@ -15,3 +15,7 @@ export const adminGuard: CanActivateFn = () =>
 /** Keeps signed-in users out of the login and sign-up pages. */
 export const visitorGuard: CanActivateFn = () =>
   inject(AuthStore).validToken() === null || inject(Router).createUrlTree(['/']);
+
+/** For AGENT and ADMIN. Used after {@link signedInGuard}. The API checks the role again. */
+export const agentGuard: CanActivateFn = () =>
+  inject(AuthStore).handlesIncidents() || inject(Router).createUrlTree(['/']);

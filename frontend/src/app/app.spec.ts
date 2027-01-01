@@ -2,7 +2,7 @@ import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { MatButtonHarness } from '@angular/material/button/testing';
 
-import { ANA, signIn, TestApp } from '../testing/app';
+import { AGENT, ANA, signIn, TestApp } from '../testing/app';
 import { AccountResponse } from './api/models';
 
 describe('App', () => {
@@ -27,10 +27,18 @@ describe('App', () => {
     expect(await menu(await TestApp.open('/'))).toEqual(['Log in', 'Sign up']);
   });
 
-  it('shows the administration only to an ADMIN', async () => {
+  it('AC-007-07: shows the administration only to an ADMIN, and the dashboard also to an AGENT', async () => {
     expect(await menu(await openAccountOf({ ...ANA, role: 'ADMIN' }))).toEqual([
       'Incidents',
+      'Dashboard',
       'Accounts',
+      'My account',
+      'Log out',
+    ]);
+    TestBed.resetTestingModule();
+    expect(await menu(await openAccountOf(AGENT))).toEqual([
+      'Incidents',
+      'Dashboard',
       'My account',
       'Log out',
     ]);

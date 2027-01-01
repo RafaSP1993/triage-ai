@@ -1,0 +1,95 @@
+<h1>Dashboard</h1>
+
+<section class="filters" aria-label="Filters">
+  <mat-form-field subscriptSizing="dynamic">
+    <mat-label>Source</mat-label>
+    <mat-select [value]="selectedSource()" (selectionChange)="chooseSource($event.value)">
+      @for (option of sourceOptions | keyvalue: inOrder; track option.key) {
+        <mat-option [value]="option.key">{{ option.value }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+  <mat-form-field subscriptSizing="dynamic">
+    <mat-label>Created</mat-label>
+    <mat-select [value]="period()" (selectionChange)="choosePeriod($event.value)">
+      @for (option of periodOptions | keyvalue: inOrder; track option.key) {
+        <mat-option [value]="option.key">{{ option.value }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+</section>
+
+@if (dashboard.isLoading()) {
+  <p role="status">Loading the dashboard…</p>
+} @else if (dashboard.error(); as error) {
+  <app-load-failure [error]="error" (retry)="dashboard.reload()" />
+  @if (!isDefault()) {
+    <p><a routerLink="/dashboard">Show the default view</a></p>
+  }
+} @else if (dashboard.value(); as figures) {
+  @if (period() !== 'ALL') {
+    <p class="note">
+      Only incidents created in this period count. To open the incidents behind a number, choose
+      “Any time”: the list has no filter by date.
+    </p>
+  }
+  <div class="sections">
+    <app-count-table title="Incidents by status" category="Status" [rows]="byStatus()" />
+    <section aria-labelledby="median">
+      <h2 id="median">Median time to resolution</h2>
+      <p class="figure">{{ median() }}</p>
+      <p class="note">From creation to resolution, of the incidents that are resolved now.</p>
+    </section>
+    <app-count-table title="Unresolved by priority" category="Priority" [rows]="byPriority()" />
+    <app-count-table title="Unresolved by component" category="Component" [rows]="byComponent()" />
+    <section class="wide" aria-labelledby="classification">
+      <h2 id="classification">Automatic classification</h2>
+      @if (figures.classification; as classification) {
+        <dl>
+          <div>
+            <dt>Pending</dt>
+            <dd>{{ classification.pending | number }}</dd>
+          </div>
+          <div>
+            <dt>Failed</dt>
+            <dd>{{ classification.failed | number }}</dd>
+          </div>
+        </dl>
+        <table aria-label="Proposals corrected by agents">
+          <thead>
+            <tr>
+              <th scope="col">Field</th>
+              <th scope="col">Proposals corrected by agents</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of corrections(); track row.field) {
+              <tr>
+                <th scope="row">{{ row.field }}</th>
+                <td>
+                  @if (classification.proposals > 0) {
+                    {{ row.corrected / classification.proposals | percent: '1.0-1' }} ({{
+                      row.corrected | number
+                    }}
+                    of {{ classification.proposals | number }})
+                  } @else {
+                    no data
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        <p class="note">
+          Proposals that no agent has reviewed also count, so a low rate does not prove that the
+          model is right. Imported incidents are never classified here.
+        </p>
+      } @else {
+        <p>no data</p>
+        <p class="note">
+          Imported incidents are never classified here: their values come from Jira.
+        </p>
+      }
+    </section>
+  </div>
+}
