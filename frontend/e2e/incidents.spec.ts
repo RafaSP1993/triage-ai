@@ -22,7 +22,7 @@ async function createAgent(page: Page, request: APIRequestContext): Promise<stri
   return email;
 }
 
-test('AC-002-01, AC-002-05, AC-002-08, AC-004-06, AC-005-06, AC-000-07: from the report to the resolution', async ({
+test('AC-002-01, AC-002-05, AC-002-08, AC-004-06, AC-005-06, AC-007-06, AC-000-07: from the report to the resolution', async ({
   page,
   browser,
   request,
@@ -98,6 +98,16 @@ test('AC-002-01, AC-002-05, AC-002-08, AC-004-06, AC-005-06, AC-000-07: from the
   await agentPage.keyboard.type('Increase the poll interval.');
   await agentPage.getByRole('button', { name: 'Mark as resolved' }).click();
   await expect(agentPage.getByText('The incident is resolved.')).toBeVisible();
+
+  await agentPage.getByRole('link', { name: 'Dashboard' }).click();
+  const resolved = agentPage.getByRole('row', { name: /^Resolved/ }).getByRole('link');
+  const count = (await resolved.textContent())?.trim() ?? '';
+  expect(Number(count)).toBeGreaterThan(0);
+  await resolved.click();
+  await expect(agentPage).toHaveURL(/status=RESOLVED&source=APPLICATION/);
+  await expect(
+    agentPage.getByRole('group', { name: 'Pages of incidents' }).getByText(`of ${count}`),
+  ).toBeVisible();
   await agentPage.close();
 
   await page.goto(incidentUrl);
