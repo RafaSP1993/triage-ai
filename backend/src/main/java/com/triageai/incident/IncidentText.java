@@ -10,11 +10,16 @@ public record IncidentText(UUID id, String title, String description) {
    * two, so the result can be one shorter than the limit.
    */
   public String startOfDescription(int limit) {
-    if (description.length() <= limit) {
-      return description;
+    return startOf(description, limit);
+  }
+
+  /** The same for any other text. */
+  public static String startOf(String text, int limit) {
+    if (text.length() <= limit) {
+      return text;
     }
-    boolean splitsCharacter = Character.isHighSurrogate(description.charAt(limit - 1));
-    return description.substring(0, splitsCharacter ? limit - 1 : limit);
+    boolean splitsCharacter = Character.isHighSurrogate(text.charAt(limit - 1));
+    return text.substring(0, splitsCharacter ? limit - 1 : limit);
   }
 
   /** Keeps the text out of logs. */
