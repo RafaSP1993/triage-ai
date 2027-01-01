@@ -832,7 +832,7 @@
         },
         "required" : [ "status", "version" ]
       },
-      "ClassificationMetrics" : {
+      "ClassificationMetricsResponse" : {
         "type" : "object",
         "properties" : {
           "correctedComponent" : {
@@ -863,7 +863,8 @@
             "format" : "int64",
             "description" : "Finished proposals, reviewed by an agent or not"
           }
-        }
+        },
+        "required" : [ "correctedComponent", "correctedPriority", "correctedType", "failed", "pending", "proposals" ]
       },
       "ClassificationResponse" : {
         "type" : "object",
@@ -912,7 +913,7 @@
         "type" : "string",
         "enum" : [ "PENDING", "COMPLETED", "FAILED", "CORRECTED" ]
       },
-      "ComponentCount" : {
+      "ComponentCountResponse" : {
         "type" : "object",
         "properties" : {
           "component" : {
@@ -927,7 +928,8 @@
             "type" : "integer",
             "format" : "int64"
           }
-        }
+        },
+        "required" : [ "component", "count" ]
       },
       "CorrectClassificationRequest" : {
         "type" : "object",
@@ -1010,12 +1012,12 @@
           "byStatus" : {
             "type" : "array",
             "items" : {
-              "$ref" : "#/components/schemas/StatusCount"
+              "$ref" : "#/components/schemas/StatusCountResponse"
             }
           },
           "classification" : {
             "anyOf" : [ {
-              "$ref" : "#/components/schemas/ClassificationMetrics"
+              "$ref" : "#/components/schemas/ClassificationMetricsResponse"
             }, {
               "type" : "null"
             } ],
@@ -1029,13 +1031,13 @@
           "unresolvedByComponent" : {
             "type" : "array",
             "items" : {
-              "$ref" : "#/components/schemas/ComponentCount"
+              "$ref" : "#/components/schemas/ComponentCountResponse"
             }
           },
           "unresolvedByPriority" : {
             "type" : "array",
             "items" : {
-              "$ref" : "#/components/schemas/PriorityCount"
+              "$ref" : "#/components/schemas/PriorityCountResponse"
             }
           }
         },
@@ -1273,7 +1275,7 @@
         },
         "required" : [ "items", "page", "size", "totalItems" ]
       },
-      "PriorityCount" : {
+      "PriorityCountResponse" : {
         "type" : "object",
         "properties" : {
           "count" : {
@@ -1288,7 +1290,8 @@
             } ],
             "description" : "Null for those not classified"
           }
-        }
+        },
+        "required" : [ "count", "priority" ]
       },
       "Problem" : {
         "type" : "object",
@@ -1413,7 +1416,7 @@
         },
         "required" : [ "incidents", "nothingToCompare", "status" ]
       },
-      "StatusCount" : {
+      "StatusCountResponse" : {
         "type" : "object",
         "properties" : {
           "count" : {
@@ -1423,7 +1426,8 @@
           "status" : {
             "$ref" : "#/components/schemas/IncidentStatus"
           }
-        }
+        },
+        "required" : [ "count", "status" ]
       },
       "UpdateIncidentRequest" : {
         "type" : "object",

@@ -52,24 +52,24 @@ class IncidentMetricsServiceIT {
 
     assertThat(metrics.byStatus())
         .containsExactly(
-            new StatusCount(IncidentStatus.OPEN, 2),
-            new StatusCount(IncidentStatus.IN_PROGRESS, 2),
-            new StatusCount(IncidentStatus.RESOLVED, 1));
+            new StatusCountResponse(IncidentStatus.OPEN, 2),
+            new StatusCountResponse(IncidentStatus.IN_PROGRESS, 2),
+            new StatusCountResponse(IncidentStatus.RESOLVED, 1));
     assertThat(metrics.unresolvedByPriority())
         .containsExactly(
-            new PriorityCount(IncidentPriority.BLOCKER, 0),
-            new PriorityCount(IncidentPriority.CRITICAL, 0),
-            new PriorityCount(IncidentPriority.MAJOR, 2),
-            new PriorityCount(IncidentPriority.MINOR, 1),
-            new PriorityCount(IncidentPriority.TRIVIAL, 0),
-            new PriorityCount(null, 1));
+            new PriorityCountResponse(IncidentPriority.BLOCKER, 0),
+            new PriorityCountResponse(IncidentPriority.CRITICAL, 0),
+            new PriorityCountResponse(IncidentPriority.MAJOR, 2),
+            new PriorityCountResponse(IncidentPriority.MINOR, 1),
+            new PriorityCountResponse(IncidentPriority.TRIVIAL, 0),
+            new PriorityCountResponse(null, 1));
     assertThat(metrics.unresolvedByComponent())
         .hasSize(IncidentComponent.values().length + 1)
         .contains(
-            new ComponentCount(IncidentComponent.STREAMS, 2),
-            new ComponentCount(IncidentComponent.OTHER, 1),
-            new ComponentCount(IncidentComponent.KRAFT, 0))
-        .endsWith(new ComponentCount(null, 1));
+            new ComponentCountResponse(IncidentComponent.STREAMS, 2),
+            new ComponentCountResponse(IncidentComponent.OTHER, 1),
+            new ComponentCountResponse(IncidentComponent.KRAFT, 0))
+        .endsWith(new ComponentCountResponse(null, 1));
   }
 
   @Test
@@ -147,6 +147,6 @@ class IncidentMetricsServiceIT {
   }
 
   private long total(MetricsScope scope) {
-    return service.measure(scope).byStatus().stream().mapToLong(StatusCount::count).sum();
+    return service.measure(scope).byStatus().stream().mapToLong(StatusCountResponse::count).sum();
   }
 }

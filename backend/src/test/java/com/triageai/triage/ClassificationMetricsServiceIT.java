@@ -54,7 +54,8 @@ class ClassificationMetricsServiceIT {
     // The agent saved the same values.
     proposed("CORRECTED", "MAJOR", NOW);
 
-    assertThat(service.measure(APPLICATION)).contains(new ClassificationMetrics(0, 0, 10, 0, 0, 2));
+    assertThat(service.measure(APPLICATION))
+        .contains(new ClassificationMetricsResponse(0, 0, 10, 0, 0, 2));
   }
 
   @Test
@@ -65,7 +66,8 @@ class ClassificationMetricsServiceIT {
     UUID component = proposed("CORRECTED", "MAJOR", NOW);
     rows.classify(component, "TASK", "OTHER", "MAJOR");
 
-    assertThat(service.measure(APPLICATION)).contains(new ClassificationMetrics(0, 0, 2, 2, 1, 0));
+    assertThat(service.measure(APPLICATION))
+        .contains(new ClassificationMetricsResponse(0, 0, 2, 2, 1, 0));
   }
 
   @Test
@@ -77,7 +79,8 @@ class ClassificationMetricsServiceIT {
     withoutProposal("FAILED");
     rows.classify(withoutProposal("CORRECTED"), "BUG", "STREAMS", "MAJOR");
 
-    assertThat(service.measure(APPLICATION)).contains(new ClassificationMetrics(2, 1, 0, 0, 0, 0));
+    assertThat(service.measure(APPLICATION))
+        .contains(new ClassificationMetricsResponse(2, 1, 0, 0, 0, 0));
   }
 
   @Test
@@ -87,7 +90,7 @@ class ClassificationMetricsServiceIT {
     proposed("CORRECTED", "MINOR", NOW.minusMillis(1));
 
     assertThat(service.measure(new MetricsScope(Set.of(IncidentSource.APPLICATION), NOW)))
-        .contains(new ClassificationMetrics(0, 0, 1, 0, 0, 0));
+        .contains(new ClassificationMetricsResponse(0, 0, 1, 0, 0, 0));
   }
 
   @Test
@@ -99,7 +102,7 @@ class ClassificationMetricsServiceIT {
     assertThat(service.measure(new MetricsScope(Set.of(IncidentSource.KAFKA_JIRA), null)))
         .isEmpty();
     assertThat(service.measure(new MetricsScope(Set.of(IncidentSource.values()), null)))
-        .contains(new ClassificationMetrics(0, 0, 1, 0, 0, 0));
+        .contains(new ClassificationMetricsResponse(0, 0, 1, 0, 0, 0));
   }
 
   /** The model proposed BUG, STREAMS and MAJOR. Only the current priority can be another one. */

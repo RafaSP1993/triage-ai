@@ -33,15 +33,17 @@ public class IncidentMetricsService {
         all.stream().filter(group -> group.status() != IncidentStatus.RESOLVED).toList();
     return new IncidentMetrics(
         Arrays.stream(IncidentStatus.values())
-            .map(status -> new StatusCount(status, sum(all, group -> group.status() == status)))
+            .map(status ->
+                new StatusCountResponse(status, sum(all, group -> group.status() == status)))
             .toList(),
         withNull(IncidentPriority.values())
             .map(priority ->
-                new PriorityCount(priority, sum(unresolved, group -> group.priority() == priority)))
+                new PriorityCountResponse(
+                    priority, sum(unresolved, group -> group.priority() == priority)))
             .toList(),
         withNull(IncidentComponent.values())
             .map(component ->
-                new ComponentCount(
+                new ComponentCountResponse(
                     component, sum(unresolved, group -> group.component() == component)))
             .toList(),
         metrics.medianResolutionSeconds(scope).map(Math::round).orElse(null));

@@ -20,7 +20,7 @@ class ClassificationMetricsRepository {
    * An incident that is pending again or failed can keep an older proposal, and one that a person
    * classified by hand can have none. Neither counts as a proposal.
    */
-  ClassificationMetrics measure(MetricsScope scope) {
+  ClassificationMetricsResponse measure(MetricsScope scope) {
     return jdbc.sql(
             """
             with classified as (
@@ -47,7 +47,7 @@ class ClassificationMetricsRepository {
             "createdFrom",
             scope.createdFrom() == null ? null : scope.createdFrom().atOffset(ZoneOffset.UTC),
             Types.TIMESTAMP_WITH_TIMEZONE)
-        .query(ClassificationMetrics.class)
+        .query(ClassificationMetricsResponse.class)
         .single();
   }
 }

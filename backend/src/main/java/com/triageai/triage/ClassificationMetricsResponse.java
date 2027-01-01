@@ -3,7 +3,7 @@ package com.triageai.triage;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /** How the automatic classification is going. */
-public record ClassificationMetrics(
+public record ClassificationMetricsResponse(
     long pending,
     long failed,
     @Schema(description = "Finished proposals, reviewed by an agent or not") long proposals,

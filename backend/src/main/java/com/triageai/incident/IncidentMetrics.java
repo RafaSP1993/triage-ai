@@ -5,7 +5,7 @@ import org.jspecify.annotations.Nullable;
 
 /** The figures of a group of incidents. The lists have every value, also those with zero. */
 public record IncidentMetrics(
-    List<StatusCount> byStatus,
-    List<PriorityCount> unresolvedByPriority,
-    List<ComponentCount> unresolvedByComponent,
+    List<StatusCountResponse> byStatus,
+    List<PriorityCountResponse> unresolvedByPriority,
+    List<ComponentCountResponse> unresolvedByComponent,
     @Nullable Long medianResolutionSeconds) {}

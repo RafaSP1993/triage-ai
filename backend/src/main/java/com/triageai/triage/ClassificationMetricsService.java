@@ -25,7 +25,7 @@ public class ClassificationMetricsService {
    * imported ones.
    */
   @Transactional(readOnly = true)
-  public Optional<ClassificationMetrics> measure(MetricsScope scope) {
+  public Optional<ClassificationMetricsResponse> measure(MetricsScope scope) {
     return scope.sources().contains(IncidentSource.APPLICATION)
         ? Optional.of(metrics.measure(scope))
         : Optional.empty();

@@ -7,14 +7,14 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 
-import com.triageai.incident.ComponentCount;
+import com.triageai.incident.ComponentCountResponse;
 import com.triageai.incident.IncidentComponent;
 import com.triageai.incident.IncidentSource;
 import com.triageai.incident.IncidentStatus;
-import com.triageai.incident.PriorityCount;
-import com.triageai.incident.StatusCount;
+import com.triageai.incident.PriorityCountResponse;
+import com.triageai.incident.StatusCountResponse;
 import com.triageai.support.WebSliceTest;
-import com.triageai.triage.ClassificationMetrics;
+import com.triageai.triage.ClassificationMetricsResponse;
 import com.triageai.user.Role;
 import java.util.List;
 import java.util.Set;
@@ -50,11 +50,11 @@ class DashboardControllerTest {
     given(dashboardService.measure(Set.of(IncidentSource.APPLICATION), DashboardPeriod.ALL))
         .willReturn(
             new DashboardResponse(
-                List.of(new StatusCount(IncidentStatus.OPEN, 3)),
-                List.of(new PriorityCount(null, 2)),
-                List.of(new ComponentCount(IncidentComponent.KRAFT, 1)),
+                List.of(new StatusCountResponse(IncidentStatus.OPEN, 3)),
+                List.of(new PriorityCountResponse(null, 2)),
+                List.of(new ComponentCountResponse(IncidentComponent.KRAFT, 1)),
                 null,
-                new ClassificationMetrics(1, 2, 10, 3, 4, 5)));
+                new ClassificationMetricsResponse(1, 2, 10, 3, 4, 5)));
 
     assertThat(mvc.get().uri(PATH).with(signedInAs(role)))
         .hasStatusOk()
