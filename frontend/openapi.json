@@ -51,6 +51,55 @@
         "tags" : [ "Authentication" ]
       }
     },
+    "/api/v1/dashboard" : {
+      "get" : {
+        "operationId" : "getDashboard",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "source",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "default" : [ "APPLICATION" ],
+            "items" : {
+              "$ref" : "#/components/schemas/IncidentSource"
+            },
+            "uniqueItems" : true
+          }
+        }, {
+          "in" : "query",
+          "name" : "period",
+          "required" : false,
+          "schema" : {
+            "$ref" : "#/components/schemas/DashboardPeriod",
+            "default" : "ALL"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DashboardResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Any error, as Problem Details"
+          }
+        },
+        "tags" : [ "Dashboard" ]
+      }
+    },
     "/api/v1/incidents" : {
       "get" : {
         "operationId" : "listIncidents",
@@ -783,6 +832,39 @@
         },
         "required" : [ "status", "version" ]
       },
+      "ClassificationMetrics" : {
+        "type" : "object",
+        "properties" : {
+          "correctedComponent" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Proposals whose component an agent changed"
+          },
+          "correctedPriority" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Proposals whose priority an agent changed"
+          },
+          "correctedType" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Proposals whose type an agent changed"
+          },
+          "failed" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "pending" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "proposals" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Finished proposals, reviewed by an agent or not"
+          }
+        }
+      },
       "ClassificationResponse" : {
         "type" : "object",
         "properties" : {
@@ -829,6 +911,23 @@
       "ClassificationStatus" : {
         "type" : "string",
         "enum" : [ "PENDING", "COMPLETED", "FAILED", "CORRECTED" ]
+      },
+      "ComponentCount" : {
+        "type" : "object",
+        "properties" : {
+          "component" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/IncidentComponent"
+            }, {
+              "type" : "null"
+            } ],
+            "description" : "Null for those not classified"
+          },
+          "count" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
       },
       "CorrectClassificationRequest" : {
         "type" : "object",
@@ -900,6 +999,47 @@
           }
         },
         "required" : [ "email", "password" ]
+      },
+      "DashboardPeriod" : {
+        "type" : "string",
+        "enum" : [ "ALL", "LAST_7_DAYS", "LAST_30_DAYS", "LAST_90_DAYS" ]
+      },
+      "DashboardResponse" : {
+        "type" : "object",
+        "properties" : {
+          "byStatus" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/StatusCount"
+            }
+          },
+          "classification" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/ClassificationMetrics"
+            }, {
+              "type" : "null"
+            } ],
+            "description" : "Only of the application. Null if the sources leave it out"
+          },
+          "medianResolutionSeconds" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int64",
+            "description" : "From creation to resolution. Null if no incident is resolved"
+          },
+          "unresolvedByComponent" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ComponentCount"
+            }
+          },
+          "unresolvedByPriority" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PriorityCount"
+            }
+          }
+        },
+        "required" : [ "byStatus", "classification", "medianResolutionSeconds", "unresolvedByComponent", "unresolvedByPriority" ]
       },
       "FieldProblem" : {
         "type" : "object",
@@ -1133,6 +1273,23 @@
         },
         "required" : [ "items", "page", "size", "totalItems" ]
       },
+      "PriorityCount" : {
+        "type" : "object",
+        "properties" : {
+          "count" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "priority" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/IncidentPriority"
+            }, {
+              "type" : "null"
+            } ],
+            "description" : "Null for those not classified"
+          }
+        }
+      },
       "Problem" : {
         "type" : "object",
         "description" : "Problem Details (RFC 9457) with a stable code",
@@ -1255,6 +1412,18 @@
           }
         },
         "required" : [ "incidents", "nothingToCompare", "status" ]
+      },
+      "StatusCount" : {
+        "type" : "object",
+        "properties" : {
+          "count" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "status" : {
+            "$ref" : "#/components/schemas/IncidentStatus"
+          }
+        }
       },
       "UpdateIncidentRequest" : {
         "type" : "object",
