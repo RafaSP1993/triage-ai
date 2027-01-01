@@ -10,10 +10,11 @@ Reading five old cases takes time. An agent asks for a suggestion based only on 
 
 - An AGENT asks for a suggestion from the incident page. It is never generated without being asked.
 - The system takes the similar cases of spec 005. If too few pass the threshold, it answers """not enough evidence""" and does not call the model.
-- Otherwise it shows a short solution with citations. Each citation opens the case it names.
+- Otherwise it shows one to four short statements. Each one cites at least one case, and each citation opens the case it names.
+- It is generated in the background. Meanwhile, any agent who opens the incident sees that it is being generated.
 - The page states that the text was generated, with its provider, model and date.
-- The latest suggestion is kept and shown to any agent who opens the incident. Asking again replaces it.
-- If the title or description changed afterwards, the page warns that the suggestion is out of date.
+- The latest suggestion is kept and shown to any agent who opens the incident. Only a new valid one replaces it: after "not enough evidence", an invalid answer or a failure, the earlier one stays next to the result of the last request.
+- If the title or description changed after asking, the page warns that the suggestion is out of date. If the old text comes back, the warning disappears.
 - The suggestion never changes the incident. The agent writes the resolution.
 
 ## Permissions
@@ -41,7 +42,10 @@ Reading five old cases takes time. An agent asks for a suggestion based only on 
 | --- | --- |
 | Text not prepared for search yet | `409`, `SEARCH_NOT_READY` |
 | Two requests at once for one incident | One runs; the other gets `409` |
-| Incident already `RESOLVED` | No suggestion is offered; the earlier one can still be read |
+| The application stops while it is being generated | The request counts as failed, and nobody asks the model again until an agent does |
+| The text changes while the model answers | The suggestion is kept and marked as out of date |
+| Only some statements cite a case that was retrieved | The whole suggestion is discarded |
+| Incident already `RESOLVED`, as every imported one | No suggestion is offered; the earlier one can still be read |
 | A cited case is reopened later | The citation still opens it, with its current status |
 
 The minimum number of cases comes from the evaluation in spec 005, and is configuration.

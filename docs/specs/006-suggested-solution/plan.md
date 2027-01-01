@@ -59,10 +59,10 @@ Everything arrives in one pull request from `feat/006-suggested-solution`, split
 
 ### From the request to the suggestion
 
-1. `SuggestionService.request` runs in one short transaction. It checks that the incident exists and is not `RESOLVED`, and calls `SimilarIncidentService.findSimilar`, so the agent and the model always see the same cases.
+1. `SuggestionService.request` checks that the incident exists and is not `RESOLVED`, and calls `SimilarIncidentService.findSimilar`, so the agent and the model always see the same cases.
 2. If the search is not ready, it answers `409 SEARCH_NOT_READY`. With fewer cases than the minimum, it stores `NOT_ENOUGH_EVIDENCE` and ends: the model is never called.
 3. Otherwise it stores `GENERATING` with one SQL statement that only works if the row is not already `GENERATING`. The second of two simultaneous requests changes no row and gets `409 SUGGESTION_IN_PROGRESS`.
-4. After the commit, `SuggestionWorker` receives the text of the incident and the cases, in memory. It has one thread of its own and calls the model outside any transaction.
+4. Then `SuggestionWorker` receives the text of the incident and the cases, in memory. It has one thread of its own and calls the model outside any transaction.
 5. The code checks the answer and turns the case numbers into incident ids. In a new transaction it replaces the earlier suggestion, or stores only the new status.
 
 The cases travel with the request and are not searched again, so a citation always belongs to what was retrieved for that request.

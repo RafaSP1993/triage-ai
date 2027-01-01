@@ -89,8 +89,13 @@ in-process event, so incidents work when the AI does not.
 1. Search resolved incidents by cosine distance, only among vectors from the active model.
 2. Drop results below the similarity threshold.
 3. If too few remain, answer "not enough evidence" without calling the model.
-4. Otherwise ask the model for a solution based only on those incidents.
-5. Check that every citation belongs to the retrieved set, then return it.
+4. Otherwise note that a suggestion is being generated, and answer the agent. Of two requests at once,
+   only one can note it.
+5. A worker thread asks the model for a few statements based only on those incidents, outside any
+   transaction. Each statement names its incidents by their number in the request.
+6. Check that every statement cites at least one of them, and no other, then store it in place of the
+   earlier suggestion. Any other outcome only changes the status, and the earlier suggestion stays.
+7. On startup, what was being generated counts as failed. Nobody asks the model without an agent.
 
 The threshold and the minimum number of incidents come from the evaluation, not from intuition. The
 threshold belongs to one embedding model and is measured again if that model changes.
@@ -112,6 +117,8 @@ threshold belongs to one embedding model and is measured again if that model cha
 | Ollama starts with `docker compose up`, and nothing waits for it | Classification works without another command, and the rest of the application opens at once | A separate Compose profile: a smaller first download, but every classification fails until the reader finds it |
 | Pending rows in the database are the queue of the classification | Nothing is lost if the application stops, and no other service is needed. A `request` number tells a late answer from the current one | Message broker; a queue only in memory |
 | Missing vectors are the queue of the preparation | An incident without a vector says by itself what is left to do, so there is no state that could contradict it. What is being prepared now is only in memory, because there is one process | A table with the state of each preparation |
+| A suggestion is a list of statements with their own citations | The code can reject a statement without a source, and the agent checks each one apart | Free text with marks, where a sentence without a mark goes unnoticed |
+| A suggestion is requested, stored and read later | A local model can take most of a minute, and the agent can leave the page | One long request, which the proxy cuts |
 | Chat models with a fixed schema classify | They were better than the decision models of Spring AI in our [measurement](specs/004-classification/plan.md#choosing-the-model), and work with every provider | Decision models, with none for Claude |
 | Kafka's Git history read with JGit | Needs no Git program in the image or in the tests | Git command; GitHub API, limited to 60 requests an hour |
 | Import as a Java command in the backend | Reuses the domain, validation and tests | Separate Python script |
