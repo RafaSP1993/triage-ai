@@ -38,7 +38,7 @@ test('AC-002-01, AC-002-05, AC-002-08, AC-004-06, AC-005-06, AC-007-06, AC-000-0
 
   await logIn(page, reporterEmail, PASSWORD);
   await page.getByRole('link', { name: 'Report an incident' }).click();
-  await page.getByLabel('Title').fill(title);
+  await page.getByLabel('Title', { exact: true }).fill(title);
   await page.getByLabel('Description').fill(description);
   await page.getByRole('button', { name: 'Report' }).click();
 
