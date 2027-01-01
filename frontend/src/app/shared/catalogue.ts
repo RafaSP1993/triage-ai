@@ -5,7 +5,7 @@ import {
   IncidentStatus,
   IncidentSummaryResponse,
   IncidentType,
-} from '../../api/models';
+} from '../api/models';
 
 // Typed as records, so a new value in the API does not compile until it has a name here.
 
