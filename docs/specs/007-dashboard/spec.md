@@ -11,11 +11,15 @@ Agents need to see at a glance how much work is waiting, where it concentrates a
 One page shows, for incidents created in the application by default:
 
 - Incidents by status.
-- Unresolved incidents by priority and by component.
+- Unresolved incidents by priority and by component. Those without a value appear as "Not classified", so each table adds up to the number of unresolved incidents.
 - Median time from creation to resolution.
-- Classification: how many are pending or failed, and the share of proposals that agents corrected, per field.
+- Classification: how many are pending or failed, and the share of proposals that agents corrected, per field. It covers only the incidents of the application, whatever the source filter says.
 
-A source filter switches to imported incidents or to both. A date range filters by creation date: last 7, 30 or 90 days, or all, which is the default. Each count opens the incident list with the matching filters, when the list has them.
+A source filter switches to imported incidents or to both. A date range filters by creation date: last 7, 30 or 90 days, or all, which is the default. The last 7 days are the last 7 times 24 hours, and the same for 30 and 90.
+
+Each count opens the incident list with the matching filters, when the list has them. The list cannot filter by creation date, by "Not classified" or by the state of the classification, so those counts are not links.
+
+The correction rate uses the proposals whose classification is `COMPLETED` or `CORRECTED`, also those that no agent has reviewed. A field counts as corrected when its current value is not the proposed one. Values that an agent filled in without any proposal do not count.
 
 ## Permissions
 
@@ -38,8 +42,8 @@ A source filter switches to imported incidents or to both. A date range filters 
 
 | Situation | Expected result |
 | --- | --- |
-| No incidents in the selection | Zero counts; median and rates show """no data""", not zero |
-| Imported incidents only | Classification metrics show """no data""" |
+| No incidents in the selection | Zero counts; median and rates show "no data", not zero |
+| Imported incidents only | Classification metrics show "no data" |
 | One metric fails to load | The page shows an error and a retry |
 
 ## Out of scope
